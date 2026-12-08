@@ -1003,6 +1003,7 @@
       fieldOrder: [],
       hiddenFields: [],
       homeSummaryFields: [],
+      homeSummaryFieldsByCourse: {},
       scheduleTiming: JSON.parse(JSON.stringify(DEFAULT_TIMING)),
       scheduleEntries: {
         'Pazartesi': [
@@ -1122,6 +1123,7 @@
         if (Array.isArray(p.fieldOrder)) state.fieldOrder = p.fieldOrder;
         if (Array.isArray(p.hiddenFields)) state.hiddenFields = p.hiddenFields;
         if (Array.isArray(p.homeSummaryFields)) state.homeSummaryFields = p.homeSummaryFields;
+        if (p.homeSummaryFieldsByCourse && typeof p.homeSummaryFieldsByCourse === 'object') state.homeSummaryFieldsByCourse = p.homeSummaryFieldsByCourse;
         if (p.timingCustomized && p.scheduleTiming) {
           state.scheduleTiming = p.scheduleTiming;
           state.timingCustomized = true;
@@ -1155,6 +1157,7 @@
           fieldOrder: state.fieldOrder,
           hiddenFields: state.hiddenFields,
           homeSummaryFields: state.homeSummaryFields,
+          homeSummaryFieldsByCourse: state.homeSummaryFieldsByCourse,
           scheduleTiming: state.scheduleTiming,
           timingCustomized: state.timingCustomized,
           scheduleEntries: state.scheduleEntries,
@@ -2093,10 +2096,7 @@
           snipEl.innerHTML = `<div class="col-span-full ${light ? 'bg-slate-900/10 text-slate-900' : 'bg-white/15 text-white'} rounded-xl px-3 py-2 text-xs font-medium">Bu hafta tatil olarak görünüyor.</div>`;
         } else {
           const avail = pData.headers.filter(h => h.toUpperCase() !== 'HAFTA');
-          let chosen = state.homeSummaryFields.filter(h => avail.includes(h));
-          if (!chosen.length) {
-            chosen = getDefaultSummaryFields(avail);
-          }
+          let chosen = getSummaryFieldsForCourse(cObj.id, avail);
           chosen = chosen.slice(0, 3);
           snipEl.innerHTML = chosen.map(f => {
             const val = curSlot.data && curSlot.data[f] ? curSlot.data[f] : '—';
@@ -2112,6 +2112,17 @@
       renderLiveBellStrip();
       bindCoursePickButtons();
       lucide.createIcons();
+    }
+
+    function getSummaryFieldsForCourse(courseId, avail) {
+      const perCourse = courseId && state.homeSummaryFieldsByCourse && state.homeSummaryFieldsByCourse[courseId];
+      if (Array.isArray(perCourse)) {
+        const matched = perCourse.filter(h => avail.includes(h));
+        if (matched.length) return matched;
+      }
+      const globalMatched = (state.homeSummaryFields || []).filter(h => avail.includes(h));
+      if (globalMatched.length) return globalMatched;
+      return getDefaultSummaryFields(avail);
     }
 
     function getDefaultSummaryFields(avail) {
@@ -3215,10 +3226,15 @@
     function renderHomeSummaryOptions() {
       const cObj = getActiveCourseObj();
       const pData = getPlanDataForCourse(cObj);
-      const avail = pData.headers.filter(h => h.toUpperCase() !== 'HAFTA');
-      let current = state.homeSummaryFields.filter(h => avail.includes(h));
-      if (!current.length) current = getDefaultSummaryFields(avail);
       const listEl = document.getElementById('homeSummaryOptionsList');
+      if (!pData.hasPlan) {
+        listEl.innerHTML = `<div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs">
+          <strong>${escapeHtml(cObj.grade)} ${escapeHtml(cObj.title)}</strong> için henüz plan yüklü değil. Önce planı yükledikten sonra bu dersin özet alanlarını seçebilirsiniz.
+        </div>`;
+        return;
+      }
+      const avail = pData.headers.filter(h => h.toUpperCase() !== 'HAFTA');
+      const current = getSummaryFieldsForCourse(cObj.id, avail);
       listEl.innerHTML = avail.map(f => {
         const checked = current.includes(f);
         return `<label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/70 cursor-pointer">
@@ -3229,8 +3245,7 @@
       listEl.querySelectorAll('[data-hsum-field]').forEach(cb => {
         cb.addEventListener('change', () => {
           const fname = cb.dataset.hsumField;
-          let next = state.homeSummaryFields.filter(h => avail.includes(h));
-          if (!next.length) next = getDefaultSummaryFields(avail);
+          let next = getSummaryFieldsForCourse(cObj.id, avail);
           if (cb.checked) {
             if (next.length >= 3) {
               cb.checked = false;
@@ -3241,6 +3256,8 @@
           } else {
             next = next.filter(x => x !== fname);
           }
+          if (!state.homeSummaryFieldsByCourse) state.homeSummaryFieldsByCourse = {};
+          state.homeSummaryFieldsByCourse[cObj.id] = next;
           state.homeSummaryFields = next;
           savePersisted();
           renderHomeAndFavorites();
@@ -3263,6 +3280,8 @@
       showToast('Ana sayfa özeti güncellendi');
     });
     document.getElementById('resetHomeSummaryBtn').addEventListener('click', () => {
+      const cObj = getActiveCourseObj();
+      if (state.homeSummaryFieldsByCourse && cObj) delete state.homeSummaryFieldsByCourse[cObj.id];
       state.homeSummaryFields = [];
       savePersisted();
       renderHomeSummaryOptions();
