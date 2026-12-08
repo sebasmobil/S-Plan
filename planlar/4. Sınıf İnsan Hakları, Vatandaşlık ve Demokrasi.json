@@ -1,0 +1,335 @@
+{
+  "sinif": "4. Sınıf",
+  "ders": "İnsan Hakları, Vatandaşlık ve Demokrasi",
+  "headers": [
+    "HAFTA",
+    "DERS SAATİ",
+    "ÜNİTE",
+    "KAZANIM",
+    "KAZANIM AÇIKLAMASI",
+    "YÖNTEM VE TEKNİKLER",
+    "ÖLÇME VE DEĞERLENDİRME",
+    "ÖLÇME VE DEĞERLENDİRME",
+    "BELİRLİ GÜN VE HAFTALAR",
+    "OKUL DIŞI ÖĞRENME"
+  ],
+  "weeks": [
+    {
+      "HAFTA": "1. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "1.ÜNİTE:\nİnsan Olmak",
+      "KAZANIM": "Y.4.1.1. İnsan olmanın niteliklerini açıklar.",
+      "KAZANIM AÇIKLAMASI": "• İnsanın diğer canlılarla ortak ve farklı yanlarına değinilir.\n• İnsanı insan yapan değerlere odaklanılır.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "2. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "1.ÜNİTE:\nİnsan Olmak",
+      "KAZANIM": "Y.4.1.2. İnsanın doğuştan gelen temel ve vazgeçilmez hakları olduğunu bilir.",
+      "KAZANIM AÇIKLAMASI": "• Hakların, insan olmaktan kaynaklandığı vurgulanır ve insanın nitelikleri ile haklar arasındaki bağa vurgu yapılır.\n• İnsan haklarının herkesi kapsadığı vurgulanır.",
+      "BELİRLİ GÜN VE HAFTALAR": "15 Temmuz Demokrasi ve Millî Birlik Günü",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "3. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "1.ÜNİTE:\nİnsan Olmak",
+      "KAZANIM": "Y.4.1.3. Haklarına kendi yaşamından örnekler verir.",
+      "KAZANIM AÇIKLAMASI": "• Can, beden ve mal dokunulmazlığı, düşünce, inanç ve ifade özgürlüğü, yaşama, çalışma, sağlık, eğitim, oyun, dinlenme vb. haklar üzerinde durulur.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "4. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "1.ÜNİTE:\nİnsan Olmak",
+      "KAZANIM": "Y.4.1.4. Çocuk ile yetişkin arasındaki farkları açıklar.",
+      "KAZANIM AÇIKLAMASI": "• Çocuk ile yetişkin arasındaki farklar; hak, görev, sorumluluk, özerk karar verme, temel ihtiyaçları karşılama vb. açılardan ele alınır.\n• Yaşı ilerledikçe hak, özgürlük ve sorumluluklarının nasıl farklılaştığına değinilir; bu bağlamda çocuk hakları ve insan hakları genel biçimde karşılaştırmalı olarak ele alınır.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "5. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "1.ÜNİTE:\nİnsan Olmak",
+      "KAZANIM": "Y.4.1.4. Çocuk ile yetişkin arasındaki farkları açıklar.",
+      "KAZANIM AÇIKLAMASI": "• Çocuk ile yetişkin arasındaki farklar; hak, görev, sorumluluk, özerk karar verme, temel ihtiyaçları karşılama vb. açılardan ele alınır.\n• Yaşı ilerledikçe hak, özgürlük ve sorumluluklarının nasıl farklılaştığına değinilir; bu bağlamda çocuk hakları ve insan hakları genel biçimde karşılaştırmalı olarak ele alınır.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "6. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "2.ÜNİTE:\nHak, Özgürlük ve Sorumluluk",
+      "KAZANIM": "Y.4.2.1. Hak, özgürlük ve sorumluluk arasındaki ilişkiyi fark eder.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "7. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "2.ÜNİTE:\nHak, Özgürlük ve Sorumluluk",
+      "KAZANIM": "Y.4.2.2. İnsan olma sorumluluğunu taşımanın yollarını açıklar.",
+      "KAZANIM AÇIKLAMASI": "• İnsanın kendine, ailesine, arkadaşlarına, diğer insanlara, doğaya, çevreye, hayvanlara ve insanlığın ortak mirasına karşı sorumluluklarına yer verilir.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "8. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "2.ÜNİTE:\nHak, Özgürlük ve Sorumluluk",
+      "KAZANIM": "Y.4.2.3. Hak ve özgürlüklerini kullanabilen ve kullanamayan çocukların yaşantılarını karşılaştırır.",
+      "KAZANIM AÇIKLAMASI": "• Örneklerin hem yakın hem de uzak çevreyi kapsamasına özen gösterilir.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "9. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "2.ÜNİTE:\nHak, Özgürlük ve Sorumluluk",
+      "KAZANIM": "Y.4.2.4. Hak ve özgürlüklerinin ihlal edildiği veya kısıtlandığı durumlarda hissettiklerini ifade eder.",
+      "KAZANIM AÇIKLAMASI": "• Hak ve özgürlükleri ihlal edilen kişilerin duygularına duyarlı olmanın önemine vurgu yapılır.\n• Kişilerin görüş, düşünce ve hislerine duyarlı olunmadığında neden olabilecek sorunlara değinilir.",
+      "ÖLÇME VE DEĞERLENDİRME": "SINAV HAFTASI\n(26 Ekim - 6 Kasım2026)",
+      "BELİRLİ GÜN VE HAFTALAR": "29 Ekim Cumhuriyet Bayramı",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "10. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "2.ÜNİTE:\nHak, Özgürlük ve Sorumluluk",
+      "KAZANIM": "Y.4.2.5. Hak ve özgürlüklerin ihlal edildiği veya kısıtlandığı durumların çözümünde ne tür sorumluluklar üstlenebileceğine ilişkin örnekler verir.",
+      "KAZANIM AÇIKLAMASI": "• Çözüm önerilerinin uzlaşıya dönük, şiddetten uzak ve demokratik olması sağlanır.\n• Sorunların çözümü için izlenecek yollar ile başvurulacak kurum ve kuruluşlara [okul meclisleri, il ve ilçe insan hakları kurulları, Kamu Denetçiliği Kurumu (Ombudsmanlık) vb.] değinilir.",
+      "BELİRLİ GÜN VE HAFTALAR": "24 Kasım Öğretmenler Günü",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "11. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "2.ÜNİTE:\nHak, Özgürlük ve Sorumluluk",
+      "KAZANIM": "Y.4.2.6. Hak ve özgürlüklere saygı gösterir.",
+      "KAZANIM AÇIKLAMASI": "• Kendi hak ve özgürlüklerine gösterilmesini beklediği saygıyı, kendisinin de başkalarının hak ve özgürlüklerine göstermesi gerektiği vurgulanır.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "12. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "2.ÜNİTE:\nHak, Özgürlük ve Sorumluluk",
+      "KAZANIM": "Y.4.2.7. Hak ve özgürlüklerin kullanılmasının birlikte yaşama kültürüne etkisini değerlendirir.",
+      "KAZANIM AÇIKLAMASI": "• Hak ve özgürlüklerin özenle kullanıldığı veya kısıtlandığı, ihlal edildiği durumların olası sonuçlarına yer verilir.\n• Cumhuriyet’in ve değerlerinin birlikte yaşama kültürüne katkısı vurgulanır.",
+      "BELİRLİ GÜN VE HAFTALAR": "3 Aralık Dünya Engelliler Günü",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "13. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "2.ÜNİTE:\nHak, Özgürlük ve Sorumluluk",
+      "KAZANIM": "Y.4.2.7. Hak ve özgürlüklerin kullanılmasının birlikte yaşama kültürüne etkisini değerlendirir.",
+      "KAZANIM AÇIKLAMASI": "• Hak ve özgürlüklerin özenle kullanıldığı veya kısıtlandığı, ihlal edildiği durumların olası sonuçlarına yer verilir.\n• Cumhuriyet’in ve değerlerinin birlikte yaşama kültürüne katkısı vurgulanır.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "14. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "3.ÜNİTE:\nAdalet ve Eşitlik",
+      "KAZANIM": "Y.4.3.1. İnsanların farklılıklarına saygı gösterir.",
+      "KAZANIM AÇIKLAMASI": "• İnsanlar arasındaki farklılıkların doğal olduğu ve bunun ayrımcılığa neden olmaması gerektiği vurgulanır.\n• Farklılıkların arkadaşlığa, dostluğa ve diğer insanlarla ilişkiye engel olmayacağı vurgulanır.\n• Farklılıkların kimi zaman farklı haklara (çocuk hakları, kadın hakları, engelli hakları vb.) sahip olmayı gerektirdiğine değinilir.",
+      "BELİRLİ GÜN VE HAFTALAR": "Tutum, Yatırım ve Türk Malları Haftası (12-18 Aralık)",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "15. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "3.ÜNİTE:\nAdalet ve Eşitlik",
+      "KAZANIM": "Y.4.3.2. Adalet ve eşitlik kavramlarını birbiriyle ilişkili olarak açıklar.",
+      "KAZANIM AÇIKLAMASI": "• Adalet ve eşitlik kavramlarının farklarına değinilir.\n• Adalet ve eşitlik bağlamında cinsiyet eşitliği, pozitif ayrımcılık konuları (dezavantajlılar, engelliler, çocuklar ile ilgili örnekler gibi) ele alınır.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "16. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "3.ÜNİTE:\nAdalet ve Eşitlik",
+      "KAZANIM": "Y.4.3.3. İnsanların hak ve özgürlükler bakımından eşit olduğunu bilir.",
+      "KAZANIM AÇIKLAMASI": "• Eşitliğin kurallar ve yasalar ile güvence altına alındığına değinilir.",
+      "ÖLÇME VE DEĞERLENDİRME": "SINAV HAFTASI\n(29 Aralık 2026-08 Ocak 2027)",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "17. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "3.ÜNİTE:\nAdalet ve Eşitlik",
+      "KAZANIM": "Y.4.3.4. Adaletin veya eşitliğin sağlandığı ve sağlanamadığı durumları karşılaştırır.",
+      "KAZANIM AÇIKLAMASI": "• Karşılaştırmalar; demokrasi kültürü, birlikte yaşama, uzlaşı, çatışma bağlamlarında örneklerle ele alınır.",
+      "ÖLÇME VE DEĞERLENDİRME": "SINAV HAFTASI\n(29 Aralık 2026-08 Ocak 2027)",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "18. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "3.ÜNİTE:\nAdalet ve Eşitlik",
+      "KAZANIM": "Y.4.3.5. Adil veya eşit davranılmadığında insanlarda oluşabilecek duyguları açıklar.",
+      "KAZANIM AÇIKLAMASI": "• Öğrencilerin empati kurmalarını sağlayabilecek örneklere yer verilir.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "19. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "4. ÜNİTE:\nUzlaşı",
+      "KAZANIM": "Y.4.4.1. İnsanlar arasındaki anlaşmazlıkların nedenlerini açıklar",
+      "KAZANIM AÇIKLAMASI": "• Anlaşmazlıkların yaşamın bir parçası ve doğal olduğu vurgulanır.\n• Anlaşmazlık durumlarında bütün tarafların aynı anda haklı olup olamayacağı sorgulanır.\n• Anlaşmazlıkların nedenlerinden bazılarının iletişim ile ilgili olabileceğine değinilir.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "20. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "4. ÜNİTE:\nUzlaşı",
+      "KAZANIM": "Y.4.4.2. Uzlaşı gerektiren ve gerektirmeyen durumları karşılaştırır.",
+      "KAZANIM AÇIKLAMASI": "• Uzlaşının bireysel yaşamla değil, toplumsal yaşamla ilgili olduğu vurgulanır.\n• Uzlaşı gerektiren durumların değer, ilgi, inanç ve beklentilerle ilgili olduğuna; kural, yasa, yönetmelik vb. ile belirlenmiş hususların ise uzlaşı gerektirmeyen durumlarla ilgili olduğuna değinilir.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "21. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "4. ÜNİTE:\nUzlaşı",
+      "KAZANIM": "Y.4.4.3. Anlaşmazlıkları çözmek için uzlaşı yolları arar.",
+      "KAZANIM AÇIKLAMASI": "• Uzlaşı aramada sürecin (ortak dil, iletişim vb.) sonuçtan daha önemli olduğu vurgulanır.\n• Uzlaşı sürecinde fikirlerin gerekçe ve kanıtlara dayalı olarak savunulması gereği üzerinde\ndurulur.\n• Uzlaşı sürecinde saygı, açık fikirlilik, sabırlı olma, güven, empati, iş birliği vb. önemine vurgu\nyapılır.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "22. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "4. ÜNİTE:\nUzlaşı",
+      "KAZANIM": "Y.4.4.4. Anlaşmazlık ve uzlaşı durumlarının sonuçlarını örneklerle karşılaştırır.",
+      "KAZANIM AÇIKLAMASI": "• Sonuçların karşılaştırılmasında birlikte yaşama kültürü dikkate alınır.\n• Anlaşmazlık durumlarında karşılıklı olarak hak ve özgürlüklere saygı gösterilmesi gerektiği vurgulanır.\n• Uzlaşı ile çözülen sorunun, başka bir soruna neden olup olmayacağına değinilir.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "23. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "5. ÜNİTE:\nKurallar",
+      "KAZANIM": "Y.4.5.1. Kural kavramını sorgular.",
+      "KAZANIM AÇIKLAMASI": "• Kuralların neden var olduğuna, kim veya kimler tarafından ve nasıl konulduğuna güncel\nyaşamdan örneklerle değinilir.\n• Yazılı ve yazılı olmayan kurallara değinilir.\n• Kuralların zaman içerisinde değişebileceği vurgulanır.",
+      "BELİRLİ GÜN VE HAFTALAR": "İstiklâl Marşı'nın Kabulü ve Mehmet Akif Ersoy'u Anma Günü (12 Mart)\nŞehitler Günü\n(18 Mart)",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "24. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "5. ÜNİTE:\nKurallar",
+      "KAZANIM": "Y.4.5.2. Kuralın, özgürlük ve hak arasındaki ilişkiye etkisini değerlendirir.",
+      "KAZANIM AÇIKLAMASI": "• Kuralların özgürlükleri ve hakları sınırlandırıp sınırlandırmayacağına değinilir.",
+      "BELİRLİ GÜN VE HAFTALAR": "Türk Dünyası ve Toplulukları Haftası (21 Mart Nevruz Günü'nü içine alan hafta)",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "25. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "5. ÜNİTE:\nKurallar",
+      "KAZANIM": "Y.4.5.3. Kurallara uymanın toplumsal ahenge ve birlikte yaşamaya olan katkısını değerlendirir.",
+      "KAZANIM AÇIKLAMASI": "• Kurallara uyulmadığında ortaya çıkabilecek sorunlara değinilir.\n• Kurallara uyulmadığında uygulanacak yaptırımların önemine değinilir.\n• Birey, toplum, devlet ilişkisinin kurallarla düzenlendiğine ve bunun hukukun üstünlüğü ile olan ilişkisine değinilir.",
+      "ÖLÇME VE DEĞERLENDİRME": "SINAV HAFTASI\n(29 Mart-9 Nisan 2027)",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "26. Hafta",
+      "DERS SAATİ": "3",
+      "ÜNİTE": "5. ÜNİTE:\nKurallar",
+      "KAZANIM": "Y.4.5.4. Kuralların uygulanmasına katkı sağlar.",
+      "KAZANIM AÇIKLAMASI": "• Kurallara uymanın ve uyulmasını takip etmenin yurttaşlık görevi olduğu belirtilir.\n• Kurallara uymayanları uyarmanın doğru bir davranış olduğu vurgulanır.",
+      "ÖLÇME VE DEĞERLENDİRME": "SINAV HAFTASI\n(29 Mart-9 Nisan 2027)",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "27. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "5. ÜNİTE:\nKurallar",
+      "KAZANIM": "Y.4.5.4. Kuralların uygulanmasına katkı sağlar.",
+      "KAZANIM AÇIKLAMASI": "• Kurallara uymanın ve uyulmasını takip etmenin yurttaşlık görevi olduğu belirtilir.\n• Kurallara uymayanları uyarmanın doğru bir davranış olduğu vurgulanır.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "28. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "6. ÜNİTE:\nBirlikte Yaşama",
+      "KAZANIM": "Y.4.6.1. Birlikte yaşamak için bir yurda ihtiyaç olduğunu bilir.",
+      "KAZANIM AÇIKLAMASI": "• Yurdun sadece bir mekân olmadığına; yaşayış biçimi, ortak değerler ve kültür ile anlam bulduğuna vurgu yapılır.\n• Haymatlos ve mülteci kavramları öğrenci seviyesine uygun şekilde açıklanır.",
+      "BELİRLİ GÜN VE HAFTALAR": "23 Nisan Ulusal Egemenlik ve Çocuk Bayramı",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "29. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "6. ÜNİTE:\nBirlikte Yaşama",
+      "KAZANIM": "Y.4.6.1. Birlikte yaşamak için bir yurda ihtiyaç olduğunu bilir.",
+      "KAZANIM AÇIKLAMASI": "• Yurdun sadece bir mekân olmadığına; yaşayış biçimi, ortak değerler ve kültür ile anlam bulduğuna vurgu yapılır.\n• Haymatlos ve mülteci kavramları öğrenci seviyesine uygun şekilde açıklanır.",
+      "BELİRLİ GÜN VE HAFTALAR": "29 Nisan Kût'ül Amâre Zaferi",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "30. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "6. ÜNİTE:\nBirlikte Yaşama",
+      "KAZANIM": "Y.4.6.2. Birlikte yaşayabilmek için düzenleyici bir kuruma ihtiyaç olduğunu kavrar.",
+      "KAZANIM AÇIKLAMASI": "• Kamu kurumları ve sivil toplum kuruluşları ile bunların işlevlerine değinilir",
+      "BELİRLİ GÜN VE HAFTALAR": "1 Mayıs Emek ve Dayanışma Günü",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "31. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "6. ÜNİTE:\nBirlikte Yaşama",
+      "KAZANIM": "Y.4.6.3. Devletin yurttaşlarına karşı sorumluluklarını açıklar.",
+      "KAZANIM AÇIKLAMASI": "• Kamu kurum ve kuruluşlarının yurttaşların haklarını korumak ve geliştirmek, yurttaşlarına hizmet etmek, onların ihtiyaçlarını ve güvenliğini karşılamak için var olduğuna değinilir.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "32. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "6. ÜNİTE:\nBirlikte Yaşama",
+      "KAZANIM": "Y.4.6.4. Yurttaş olmanın sorumluluklarını açıklar.",
+      "KAZANIM AÇIKLAMASI": "• Aktif yurttaşlık kavramına örneklerle vurgu yapılır.\n• Yurttaş olma sorumluluğu bireylerin konumları (çocuk-yetişkin) ile ilişkilendirilmelidir.\n• Yurttaşın hem diğer yurttaşlara hem de devlete karşı sorumluluklarına değinilir.",
+      "BELİRLİ GÜN VE HAFTALAR": "19 Mayıs Atatürk'ü Anma ve Gençlik ve Spor Bayramı",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "33. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "6. ÜNİTE:\nBirlikte Yaşama",
+      "KAZANIM": "Y.4.6.4. Yurttaş olmanın sorumluluklarını açıklar.",
+      "KAZANIM AÇIKLAMASI": "• Aktif yurttaşlık kavramına örneklerle vurgu yapılır.\n• Yurttaş olma sorumluluğu bireylerin konumları (çocuk-yetişkin) ile ilişkilendirilmelidir.\n• Yurttaşın hem diğer yurttaşlara hem de devlete karşı sorumluluklarına değinilir.",
+      "BELİRLİ GÜN VE HAFTALAR": "İstanbul'un Fethi\n(29 Mayıs)",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "34. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "6. ÜNİTE:\nBirlikte Yaşama",
+      "KAZANIM": "Y.4.6.5. Birlikte yaşama kültürünün günlük hayattaki yansımalarına örnekler verir.",
+      "KAZANIM AÇIKLAMASI": "• Verilen örneklerin saygı, sorumluluk alma, iş birliği ve paylaşım, kararlara katılma, kurallara uyma, diyalog ve iletişimi içermesi sağlanır.",
+      "ÖLÇME VE DEĞERLENDİRME": "SINAV HAFTASI\n(01-11 Haziran 2027)",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "35. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "6. ÜNİTE:\nBirlikte Yaşama",
+      "KAZANIM": "Y.4.6.5. Birlikte yaşama kültürünün günlük hayattaki yansımalarına örnekler verir.",
+      "KAZANIM AÇIKLAMASI": "• Verilen örneklerin saygı, sorumluluk alma, iş birliği ve paylaşım, kararlara katılma, kurallara uyma, diyalog ve iletişimi içermesi sağlanır.\nüzerinde durulur.",
+      "ÖLÇME VE DEĞERLENDİRME": "SINAV HAFTASI\n(01-11 Haziran 2027)",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "36. Hafta",
+      "DERS SAATİ": "2",
+      "ÜNİTE": "6. ÜNİTE:\nBirlikte Yaşama",
+      "KAZANIM": "Y.4.6.5. Birlikte yaşama kültürünün günlük hayattaki yansımalarına örnekler verir.",
+      "KAZANIM AÇIKLAMASI": "• Verilen örneklerin saygı, sorumluluk alma, iş birliği ve paylaşım, kararlara katılma, kurallara uyma, diyalog ve iletişimi içermesi sağlanır.",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    },
+    {
+      "HAFTA": "37. Hafta",
+      "DERS SAATİ": "SOSYAL ETKİNLİK",
+      "ÜNİTE": "SOSYAL ETKİNLİK",
+      "KAZANIM": "SOSYAL ETKİNLİK",
+      "KAZANIM AÇIKLAMASI": "SOSYAL ETKİNLİK",
+      "YÖNTEM VE TEKNİKLER": "SOSYAL ETKİNLİK",
+      "ÖLÇME VE DEĞERLENDİRME": "SOSYAL ETKİNLİK",
+      "BELİRLİ GÜN VE HAFTALAR": "SOSYAL ETKİNLİK",
+      "OKUL DIŞI ÖĞRENME": "Okul dışı öğrenme etkinlikleri, ders yılı başı okul zümre öğretmenleri toplantısında belirlenecektir."
+    }
+  ]
+}
