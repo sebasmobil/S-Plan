@@ -1797,6 +1797,51 @@
       return { grade: firstG, ...SEED_DATA.catalog[firstG][0] };
     }
 
+    function getLiveScheduledCourseObj() {
+      const todayName = WEEKDAYS_ALL[getTodayDayIndex()];
+      const grp = getDayGroup(todayName);
+      const periods = computePeriodsForGroup(grp);
+      if (!periods.length) return null;
+      const entries = state.scheduleEntries[todayName] || [];
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+
+      let targetPeriod = periods.find(p => nowMin >= p.startMin && nowMin < p.endMin);
+      let isNow = Boolean(targetPeriod);
+      if (!targetPeriod) {
+        targetPeriod = periods.find(p => p.startMin > nowMin) || null;
+      }
+      if (!targetPeriod) return null;
+
+      const ent = entries.find(e => Number(e.period) === targetPeriod.period);
+      if (!ent || !ent.courseTitle) return null;
+
+      let matched = null;
+      for (const g of Object.keys(SEED_DATA.catalog)) {
+        const byId = ent.courseId && SEED_DATA.catalog[g].find(c => c.id === ent.courseId);
+        if (byId) { matched = { grade: g, ...byId }; break; }
+      }
+      if (!matched && ent.grade && SEED_DATA.catalog[ent.grade]) {
+        const byTitle = SEED_DATA.catalog[ent.grade].find(c => c.title === ent.courseTitle);
+        if (byTitle) matched = { grade: ent.grade, ...byTitle };
+      }
+      if (!matched) return null;
+      return {
+        course: matched,
+        period: targetPeriod,
+        className: ent.className || ent.grade,
+        isNow
+      };
+    }
+
+    function getHomeHeroTarget() {
+      const live = getLiveScheduledCourseObj();
+      return {
+        courseObj: live ? live.course : getActiveCourseObj(),
+        live
+      };
+    }
+
     const remoteFetchState = {};
 
     function parseRemotePlanJson(parsed) {
@@ -2070,13 +2115,33 @@
           </button>`).join('');
       }
 
-      const cObj = getActiveCourseObj();
+      renderHomeHeroCard();
+      renderHomeScheduleCarousel();
+      renderLiveBellStrip();
+      bindCoursePickButtons();
+      lucide.createIcons();
+    }
+
+    function renderHomeHeroCard() {
+      const { courseObj: cObj, live } = getHomeHeroTarget();
       const pData = getPlanDataForCourse(cObj);
       const { slots } = buildAcademicTimeline(pData.weeks);
       const curRes = findCurrentSlotIndex(slots);
       const curSlot = slots[curRes.idx];
       const light = isHeroLight();
       applyHeroContrast();
+
+      const badgeEl = document.getElementById('homeHeroBadge');
+      if (badgeEl) {
+        badgeEl.innerHTML = live
+          ? `<i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> ${live.isNow ? 'Şu Anki Ders' : 'Sıradaki Ders'} • ${escapeHtml(live.className)} (${live.period.period}. Ders)`
+          : `<i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> Güncel Eğitim Haftası`;
+      }
+      const jumpBtnSpan = document.querySelector('#homeJumpCurrentBtn span');
+      if (jumpBtnSpan) {
+        jumpBtnSpan.textContent = live ? 'Bu Plana Git' : 'Son Açılan Plana Git';
+      }
+
       if (!pData.hasPlan) {
         const isLoading = remoteFetchState[cObj.id] === 'loading';
         document.getElementById('homeCurrentWeekTitle').textContent = `${cObj.grade} • ${cObj.title}`;
@@ -2107,11 +2172,6 @@
           }).join('');
         }
       }
-
-      renderHomeScheduleCarousel();
-      renderLiveBellStrip();
-      bindCoursePickButtons();
-      lucide.createIcons();
     }
 
     function getSummaryFieldsForCourse(courseId, avail) {
@@ -2607,9 +2667,15 @@
     });
 
     document.getElementById('homeJumpCurrentBtn').addEventListener('click', () => {
+      const { courseObj } = getHomeHeroTarget();
+      if (courseObj) {
+        state.selectedGrade = courseObj.grade;
+        state.selectedCourseId = courseObj.id;
+        syncSlotToCurrentWeek();
+        savePersisted();
+      }
       state.activeTab = 'plans';
-      applyTab();
-      renderPlanView();
+      renderAll();
       requestAnimationFrame(scrollToTimelineTop);
     });
 
@@ -3224,7 +3290,7 @@
 
     const homeSumModal = document.getElementById('homeSummaryModal');
     function renderHomeSummaryOptions() {
-      const cObj = getActiveCourseObj();
+      const cObj = getHomeHeroTarget().courseObj;
       const pData = getPlanDataForCourse(cObj);
       const listEl = document.getElementById('homeSummaryOptionsList');
       if (!pData.hasPlan) {
@@ -3280,7 +3346,7 @@
       showToast('Ana sayfa özeti güncellendi');
     });
     document.getElementById('resetHomeSummaryBtn').addEventListener('click', () => {
-      const cObj = getActiveCourseObj();
+      const cObj = getHomeHeroTarget().courseObj;
       if (state.homeSummaryFieldsByCourse && cObj) delete state.homeSummaryFieldsByCourse[cObj.id];
       state.homeSummaryFields = [];
       savePersisted();
@@ -3851,7 +3917,7 @@
 
 
     window.addEventListener('resize', () => syncCarouselHeight(state.activeSlotIdx));
-    setInterval(renderLiveBellStrip, 30000);
+    setInterval(() => { renderHomeHeroCard(); renderLiveBellStrip(); lucide.createIcons(); }, 30000);
     document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
     document.getElementById('confirmOkBtn').addEventListener('click', () => {
       const fn = pendingConfirmAction;
