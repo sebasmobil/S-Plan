@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.9 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.11 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -218,7 +218,7 @@
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950 border-b border-slate-300/80 dark:border-slate-800" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-950 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.9</span>
+      <span>v2.11</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -630,27 +630,27 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.9
+        S-Plan • v2.11
       </div>
     </section>
   </main>
 
   <!-- Alt Sekme Çubuğu (4 Sekme: Ana Sayfa, Planlar, Ders Programı, Ayarlar) -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-300/80 dark:border-slate-800" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
-    <div class="max-w-2xl mx-auto grid grid-cols-4 h-16 px-2">
-      <button type="button" data-tab="home" class="bottom-tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold">
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-300/80 dark:border-slate-800" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) * 0.55);">
+    <div class="max-w-2xl mx-auto grid grid-cols-4 h-[60px] px-2 gap-1">
+      <button type="button" data-tab="home" class="bottom-tab-btn flex flex-col items-center justify-center gap-1 my-1 rounded-xl text-[11px] font-semibold">
         <i data-lucide="home" class="w-5 h-5"></i>
         <span>Ana Sayfa</span>
       </button>
-      <button type="button" data-tab="plans" class="bottom-tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold">
+      <button type="button" data-tab="plans" class="bottom-tab-btn flex flex-col items-center justify-center gap-1 my-1 rounded-xl text-[11px] font-semibold">
         <i data-lucide="book-open" class="w-5 h-5"></i>
         <span>Planlar</span>
       </button>
-      <button type="button" data-tab="schedule" class="bottom-tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold">
+      <button type="button" data-tab="schedule" class="bottom-tab-btn flex flex-col items-center justify-center gap-1 my-1 rounded-xl text-[11px] font-semibold">
         <i data-lucide="clock" class="w-5 h-5"></i>
         <span>Programım</span>
       </button>
-      <button type="button" data-tab="settings" class="bottom-tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold">
+      <button type="button" data-tab="settings" class="bottom-tab-btn flex flex-col items-center justify-center gap-1 my-1 rounded-xl text-[11px] font-semibold">
         <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
         <span>Ayarlar</span>
       </button>
@@ -1152,7 +1152,7 @@
 
   <script>
     /*!
-     * S-Plan v2.9 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.11 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -1527,8 +1527,8 @@
       });
       document.querySelectorAll('.bottom-tab-btn').forEach(btn => {
         const active = btn.dataset.tab === state.activeTab;
-        btn.className = 'bottom-tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ' +
-          (active ? 'text-brand-600 dark:text-brand-100' : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200');
+        btn.className = 'bottom-tab-btn flex flex-col items-center justify-center gap-1 my-1 rounded-xl text-[11px] transition ' +
+          (active ? 'bg-brand-600 text-white font-bold shadow-sm' : 'font-semibold text-slate-400 hover:text-slate-700 dark:hover:text-slate-200');
       });
     }
 
@@ -2943,7 +2943,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.9\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.11\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -3030,7 +3030,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.9',
+        version: 'v2.11',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
