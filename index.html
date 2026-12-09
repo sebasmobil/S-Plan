@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.7 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.8 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -217,8 +217,8 @@
 
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950 border-b border-slate-300/80 dark:border-slate-800" style="padding-top: env(safe-area-inset-top, 0px);">
-    <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/50 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.7</span>
+    <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-950 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
+      <span>v2.8</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -630,7 +630,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.7
+        S-Plan • v2.8
       </div>
     </section>
   </main>
@@ -1152,7 +1152,7 @@
 
   <script>
     /*!
-     * S-Plan v2.7 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.8 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -1487,7 +1487,16 @@
       document.documentElement.style.backgroundColor = bgHex;
       if (document.body) document.body.style.backgroundColor = bgHex;
       const tcMeta = document.getElementById('themeColorMeta');
-      if (tcMeta) tcMeta.setAttribute('content', bgHex);
+      if (tcMeta && tcMeta.getAttribute('content') !== bgHex) {
+        const freshMeta = document.createElement('meta');
+        freshMeta.id = 'themeColorMeta';
+        freshMeta.name = 'theme-color';
+        freshMeta.content = bgHex;
+        tcMeta.replaceWith(freshMeta);
+        requestAnimationFrame(() => {
+          freshMeta.setAttribute('content', bgHex);
+        });
+      }
 
       document.querySelectorAll('.theme-btn').forEach(btn => {
         const active = btn.dataset.themeVal === state.theme;
@@ -2934,7 +2943,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.7\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.8\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -3021,7 +3030,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.7',
+        version: 'v2.8',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
