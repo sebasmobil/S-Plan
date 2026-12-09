@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.2 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.3 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -215,12 +215,12 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden pb-20 transition-colors duration-200">
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden pb-20">
 
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-300/80 dark:border-slate-800">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/50 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.2</span>
+      <span>v2.3</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -632,7 +632,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.2
+        S-Plan • v2.3
       </div>
     </section>
   </main>
@@ -1154,7 +1154,7 @@
 
   <script>
     /*!
-     * S-Plan v2.2 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.3 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -1365,6 +1365,12 @@
       idbSet('customPlans', state.customPlans);
     }
 
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
     let pendingConfirmAction = null;
     function askConfirm(msg, onConfirm) {
       pendingConfirmAction = onConfirm;
@@ -1372,7 +1378,7 @@
       const m = document.getElementById('confirmModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
-      lucide.createIcons();
+      refreshIcons();
     }
     function closeConfirmModal() {
       pendingConfirmAction = null;
@@ -1483,21 +1489,22 @@
       document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
       document.documentElement.style.backgroundColor = bgHex;
       if (document.body) document.body.style.backgroundColor = bgHex;
-      const csMeta = document.getElementById('colorSchemeMeta');
-      if (csMeta) csMeta.setAttribute('content', isDark ? 'dark' : 'light');
-      const tcMeta = document.getElementById('themeColorMeta');
-      const nudgeHex = isDark ? '#020618' : '#f1f5f8';
-      if (tcMeta) {
-        tcMeta.setAttribute('content', nudgeHex);
-      }
-      clearTimeout(window.__tcNudgeTimer);
-      window.__tcNudgeTimer = setTimeout(() => {
-        const curTc = document.getElementById('themeColorMeta');
-        if (curTc) curTc.setAttribute('content', bgHex);
-        const y = window.scrollY;
-        window.scrollTo(0, y + 1);
-        window.scrollTo(0, y);
-      }, 35);
+
+      const oldCs = document.getElementById('colorSchemeMeta');
+      if (oldCs) oldCs.remove();
+      const newCs = document.createElement('meta');
+      newCs.id = 'colorSchemeMeta';
+      newCs.name = 'color-scheme';
+      newCs.content = isDark ? 'dark' : 'light';
+      document.head.appendChild(newCs);
+
+      const oldTc = document.getElementById('themeColorMeta');
+      if (oldTc) oldTc.remove();
+      const newTc = document.createElement('meta');
+      newTc.id = 'themeColorMeta';
+      newTc.name = 'theme-color';
+      newTc.content = bgHex;
+      document.head.appendChild(newTc);
 
       document.querySelectorAll('.theme-btn').forEach(btn => {
         const active = btn.dataset.themeVal === state.theme;
@@ -1849,7 +1856,7 @@
             if (!state.scheduleEntries[day]) state.scheduleEntries[day] = [];
             state.scheduleEntries[day] = state.scheduleEntries[day].filter(x => Number(x.period) !== per);
             state.scheduleEntries[day].push({ period: per, ...preset });
-            savePersisted(); renderScheduleEditor(); renderHomeScheduleCarousel(); bindCoursePickButtons();
+            savePersisted(); renderScheduleEditor(); renderHomeAndFavorites(); renderHomeScheduleCarousel(); bindCoursePickButtons(); refreshIcons();
           };
           if (existing && existing.courseTitle) {
             const oldLbl = `${existing.className || existing.grade} • ${existing.courseTitle}`;
@@ -1867,13 +1874,13 @@
           const day = state.schedEditDay;
           askConfirm(`${day} günü ${per}. ders saatindeki dersi kaldırmak istediğinize emin misiniz?`, () => {
             state.scheduleEntries[day] = (state.scheduleEntries[day] || []).filter(x => Number(x.period) !== per);
-            savePersisted(); renderScheduleEditor(); renderHomeScheduleCarousel(); bindCoursePickButtons();
+            savePersisted(); renderScheduleEditor(); renderHomeAndFavorites(); renderHomeScheduleCarousel(); bindCoursePickButtons(); refreshIcons();
             showToast(`${per}. ders saati temizlendi`);
           });
         });
       });
 
-      lucide.createIcons();
+      refreshIcons();
     }
 
     const MONTHS_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -1986,11 +1993,12 @@
 
     function getActiveCourseObj() {
       for (const g of Object.keys(SEED_DATA.catalog)) {
-        const found = SEED_DATA.catalog[g].find(c => c.id === state.selectedCourseId);
+        const found = (SEED_DATA.catalog[g] || []).find(c => c.id === state.selectedCourseId);
         if (found) return { grade: g, ...found };
       }
-      const firstG = '3. Sınıf';
-      return { grade: firstG, ...SEED_DATA.catalog[firstG][0] };
+      const firstG = Object.keys(SEED_DATA.catalog).find(g => (SEED_DATA.catalog[g] || []).length > 0);
+      if (firstG) return { grade: firstG, ...SEED_DATA.catalog[firstG][0] };
+      return { grade: 'Genel', id: '', title: 'Ders Bulunamadı', file: '' };
     }
 
     function getLiveScheduledCourseObj() {
@@ -2323,7 +2331,7 @@
       renderHomeScheduleCarousel();
       renderLiveBellStrip();
       bindCoursePickButtons();
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function renderHomeHeroCard() {
@@ -2430,7 +2438,7 @@
       } else {
         courseSel.innerHTML = buildGroupedCourseOptions(courses, state.selectedCourseId, true);
       }
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function getAllContentHeaders(headers) {
@@ -2508,7 +2516,7 @@
         document.getElementById('toggleFavLabel').textContent = isFavEmpty ? 'Favorilerde' : 'Favoriye Ekle';
         favBtnEmpty.classList.toggle('border-amber-300', isFavEmpty);
         favBtnEmpty.classList.toggle('text-amber-600', isFavEmpty);
-        lucide.createIcons();
+        refreshIcons();
         return;
       }
 
@@ -2657,7 +2665,7 @@
       }
 
       syncCurrentWeekBanner();
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function renderAll() {
@@ -2855,7 +2863,16 @@
         state.activeTab = btn.dataset.tab;
         applyTab();
         window.scrollTo(0, 0);
-        if (state.activeTab === 'plans') renderPlanView();
+        if (state.activeTab === 'home') {
+          renderHomeAndFavorites();
+          renderHomeScheduleCarousel();
+          bindCoursePickButtons();
+          refreshIcons();
+        } else if (state.activeTab === 'plans') {
+          renderPlanView();
+        } else if (state.activeTab === 'schedule') {
+          renderScheduleEditor();
+        }
       });
     });
 
@@ -2910,7 +2927,7 @@
       const m = document.getElementById('reportIssueModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
-      lucide.createIcons();
+      refreshIcons();
       setTimeout(() => document.getElementById('reportIssueText').focus(), 50);
     }
     function closeReportIssueModal() {
@@ -2934,7 +2951,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.2\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.3\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -2951,7 +2968,7 @@
       const m = document.getElementById('backupModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
-      lucide.createIcons();
+      refreshIcons();
     }
     function closeBackupModal() {
       const m = document.getElementById('backupModal');
@@ -3021,7 +3038,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.2',
+        version: 'v2.3',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
@@ -3198,7 +3215,7 @@
       if (!(state.scheduleEntries[day] || []).length) { showToast(`${day} zaten boş`); return; }
       askConfirm(`${day} günündeki tüm ders saatlerini silmek istediğinize emin misiniz?`, () => {
         state.scheduleEntries[day] = [];
-        savePersisted(); renderScheduleEditor(); renderHomeScheduleCarousel(); bindCoursePickButtons();
+        savePersisted(); renderScheduleEditor(); renderHomeAndFavorites(); renderHomeScheduleCarousel(); bindCoursePickButtons(); refreshIcons();
         showToast(`${day} temizlendi`);
       });
     });
@@ -3221,9 +3238,10 @@
       };
       savePersisted();
       renderScheduleEditor();
+      renderHomeAndFavorites();
       renderHomeScheduleCarousel();
-      renderLiveBellStrip();
       bindCoursePickButtons();
+      refreshIcons();
       if (!silent) showToast('Zil saatleri güncellendi ve kaydedildi');
     }
     document.getElementById('saveScheduleTimingBtn').addEventListener('click', () => saveScheduleTimingFromInputs(false));
@@ -3350,7 +3368,7 @@
           renderPrintTeachersList();
         });
       });
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function readPrintMetaFromModal() {
@@ -3377,7 +3395,7 @@
       renderPrintTeachersList();
       printModal.classList.remove('hidden');
       printModal.classList.add('flex');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function buildOfficialPrintArea() {
@@ -3796,7 +3814,7 @@
       renderHomeSummaryOptions();
       homeSumModal.classList.remove('hidden');
       homeSumModal.classList.add('flex');
-      lucide.createIcons();
+      refreshIcons();
     });
     document.getElementById('closeHomeSummaryModal').addEventListener('click', () => {
       homeSumModal.classList.add('hidden');
@@ -3860,7 +3878,7 @@
           savePersisted(); renderFieldsModalList(); renderPlanView();
         });
       });
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function openFieldsModal() { renderFieldsModalList(); fieldsModal.classList.remove('hidden'); fieldsModal.classList.add('flex'); }
@@ -4053,7 +4071,9 @@
 
     document.getElementById('unifiedFileInput').addEventListener('change', async e => {
       const files = Array.from(e.target.files || []);
+      e.target.value = '';
       if (!files.length) return;
+      let missingXlsxWarned = false;
       convertedBatchResults = [];
       const statusEl = document.getElementById('batchConvertStatus');
       const sumEl = document.getElementById('batchConvertSummary');
@@ -4083,7 +4103,7 @@
               payload: { sinif: tGrade, ders: found ? found.title : tTitle, headers, weeks }
             });
           } else {
-            if (typeof XLSX === 'undefined') continue;
+            if (typeof XLSX === 'undefined') { if (!missingXlsxWarned) { missingXlsxWarned = true; showToast('Excel kütüphanesi yüklenemedi (internet bağlantısı gerekir)'); } continue; }
             const buf = await file.arrayBuffer();
             const wb = XLSX.read(buf, { type: 'array' });
             const firstSheet = wb.Sheets[wb.SheetNames[0]];
@@ -4120,7 +4140,7 @@
       const rank = { unmatched: 0, suspect: 1, exact: 2 };
       convertedBatchResults.sort((a, b) => (rank[a.matchStatus] ?? 9) - (rank[b.matchStatus] ?? 9));
       renderBatchMatchPreview();
-      lucide.createIcons();
+      refreshIcons();
     });
 
     document.getElementById('downloadConvertedZipBtn').addEventListener('click', async () => {
@@ -4379,7 +4399,7 @@
 
 
     window.addEventListener('resize', () => syncCarouselHeight(state.activeSlotIdx));
-    setInterval(() => { renderHomeHeroCard(); renderLiveBellStrip(); lucide.createIcons(); }, 30000);
+    setInterval(() => { renderHomeHeroCard(); renderLiveBellStrip(); refreshIcons(); }, 30000);
     document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
     document.getElementById('confirmOkBtn').addEventListener('click', () => {
       const fn = pendingConfirmAction;
@@ -4422,7 +4442,7 @@
       document.getElementById('newCourseTitleInput').value = '';
       courseManageModal.classList.remove('hidden');
       courseManageModal.classList.add('flex');
-      lucide.createIcons();
+      refreshIcons();
     }
     document.getElementById('manageGradeSelect').addEventListener('change', e => {
       populateManageSelectors(e.target.value, null);
