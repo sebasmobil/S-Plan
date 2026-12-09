@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.11 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.16 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -218,7 +218,7 @@
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950 border-b border-slate-300/80 dark:border-slate-800" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-950 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.11</span>
+      <span>v2.16</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -337,47 +337,41 @@
       </div>
 
       <div class="w-full min-w-0 flex flex-col gap-4">
-        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-300/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span id="activeGradeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-100 border border-brand-100 dark:border-brand-700">3. Sınıf</span>
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-300/80 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="activeGradeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-600 text-white">3. Sınıf</span>
                 <span id="dataSourceBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Gerçek Örnek Plan</span>
               </div>
-              <h2 id="activeCourseTitle" class="text-lg sm:text-xl font-bold mt-1.5">Fen Bilimleri</h2>
-              <p id="academicYearSummary" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+              <h2 id="activeCourseTitle" class="text-lg sm:text-xl font-bold mt-1.5 leading-tight truncate">Fen Bilimleri</h2>
+              <p id="academicYearSummary" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"></p>
             </div>
-
-            <div id="viewToolbar" class="flex flex-wrap items-center gap-2">
-              <button id="toggleFavBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="toggleFavBtn" type="button" title="Favorilere Ekle / Çıkar" aria-label="Favorilere Ekle / Çıkar" class="w-8 h-8 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-400 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 transition">
                 <i data-lucide="star" class="w-4 h-4"></i>
-                <span id="toggleFavLabel">Favoriye Ekle</span>
               </button>
-              <button id="downloadJsonBtn" type="button" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
-                <i data-lucide="download" class="w-4 h-4"></i>
-                <span>JSON İndir</span>
-              </button>
-              <button id="printPlanBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+              <button id="printPlanBtn" type="button" title="Yazdır" aria-label="Yazdır" class="w-8 h-8 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 transition">
                 <i data-lucide="printer" class="w-4 h-4"></i>
-                <span class="hidden sm:inline">Yazdır</span>
               </button>
-              <button id="openFieldsBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
-                <i data-lucide="list-filter" class="w-4 h-4"></i>
-                <span>Alanlar / Sırala</span>
-              </button>
-              <button id="deleteLoadedPlanBtn" type="button" class="hidden px-3 py-2 rounded-xl border border-rose-300 dark:border-rose-700 text-rose-600 dark:text-rose-300 text-xs font-semibold flex items-center gap-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Bu dersin yüklü planını sil">
+              <button id="deleteLoadedPlanBtn" type="button" title="Bu dersin yüklü planını sil" aria-label="Planı Sil" class="hidden w-8 h-8 rounded-xl border border-rose-300 dark:border-rose-700 text-rose-600 dark:text-rose-300 flex items-center justify-center hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
-                <span>Planı Sil</span>
               </button>
-              <button id="reportPlanIssueBtn" type="button" class="px-3 py-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50/80 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 text-xs font-semibold flex items-center gap-1.5 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition" title="Bu planla ilgili sorun bildir">
+              <button id="reportPlanIssueBtn" type="button" title="Bu planla ilgili sorun bildir" aria-label="Sorun Bildir" class="w-8 h-8 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50/80 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 flex items-center justify-center hover:bg-amber-100 dark:hover:bg-amber-900/40 transition">
                 <i data-lucide="flag" class="w-4 h-4"></i>
-                <span>Sorun Bildir</span>
               </button>
-              <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
-                <button type="button" data-view-mode="card" class="view-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold">Hafta Hafta</button>
-                <button type="button" data-view-mode="table" class="view-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold">Tüm Liste</button>
-              </div>
             </div>
+          </div>
+
+          <div id="viewToolbar" class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-800">
+            <div class="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700">
+              <button type="button" data-view-mode="card" class="view-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold">Hafta Hafta</button>
+              <button type="button" data-view-mode="table" class="view-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold">Tüm Liste</button>
+            </div>
+            <button id="openFieldsBtn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+              <i data-lucide="list-filter" class="w-3.5 h-3.5"></i>
+              <span>Alanlar / Sırala</span>
+            </button>
           </div>
         </section>
 
@@ -630,7 +624,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.11
+        S-Plan • v2.16
       </div>
     </section>
   </main>
@@ -863,6 +857,94 @@
       <div class="shrink-0 flex justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-300/80 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs">
         <button id="resetFieldsBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Varsayılana Sıfırla</button>
         <button id="doneFieldsBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold">Uygula</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hafta İşlemleri Menüsü Modalı -->
+  <div id="weekActionsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-300/80 dark:border-slate-800 max-w-sm w-full p-5 shadow-2xl anim-fade space-y-3">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 id="weekActionsTitle" class="font-bold text-sm text-slate-900 dark:text-slate-100">Hafta İşlemleri</h3>
+          <p id="weekActionsSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" id="weekActionsCloseBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-2">
+        <button id="waNoteBtn" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800 text-xs font-semibold hover:bg-amber-100 transition text-left">
+          <i data-lucide="sticky-note" class="w-4 h-4 shrink-0"></i>
+          <div>
+            <div id="waNoteBtnLabel">Not Ekle</div>
+            <div class="text-[10px] opacity-75 font-normal">Bu haftaya kişisel hatırlatma veya ders notu düş</div>
+          </div>
+        </button>
+        <button id="waEditBtn" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-brand-500 transition text-left">
+          <i data-lucide="pencil" class="w-4 h-4 shrink-0"></i>
+          <div>
+            <div>Haftayı Düzenle</div>
+            <div class="text-[10px] opacity-75 font-normal">Ünite, kazanım ve ders saati alanlarını güncelle</div>
+          </div>
+        </button>
+        <button id="waInsertBtn" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-100 border border-brand-200 dark:border-brand-800 text-xs font-semibold hover:bg-brand-100 transition text-left">
+          <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i>
+          <div>
+            <div>Sonraki Haftaya Boş Hafta Ekle</div>
+            <div class="text-[10px] opacity-75 font-normal">Hemen sonrasına yeni boş hafta açar; sonraki haftaları 1 hafta ileri kaydırır</div>
+          </div>
+        </button>
+        <button id="waDeleteBtn" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-semibold hover:bg-rose-100 transition text-left">
+          <i data-lucide="trash-2" class="w-4 h-4 shrink-0"></i>
+          <div>
+            <div>Haftayı Sil</div>
+            <div class="text-[10px] opacity-75 font-normal">Bu haftayı kaldırıp sonraki haftaları yukarı kaydır</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hafta Notu Modalı -->
+  <div id="weekNoteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-300/80 dark:border-slate-800 max-w-md w-full p-5 shadow-2xl anim-fade space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="weekNoteModalTitle" class="font-bold text-sm text-slate-900 dark:text-slate-100">Hafta Notu</h3>
+          <p id="weekNoteModalSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" id="weekNoteCloseBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <textarea id="weekNoteInput" rows="4" placeholder="Bu hafta için hatırlatma, ödev, etkinlik veya ders notu yazın..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-950 text-xs outline-none focus:border-brand-500 resize-y"></textarea>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="weekNoteDeleteBtn" type="button" class="hidden px-3 py-2 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-100 transition">Notu Sil</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="weekNoteCancelBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">İptal</button>
+          <button id="weekNoteSaveBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hafta Düzenleme Modalı -->
+  <div id="weekEditModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-300/80 dark:border-slate-800 max-w-lg w-full max-h-[88vh] flex flex-col p-5 shadow-2xl anim-fade space-y-3.5">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 id="weekEditModalTitle" class="font-bold text-sm text-slate-900 dark:text-slate-100">Haftayı Düzenle</h3>
+          <p id="weekEditModalSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" id="weekEditCloseBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="weekEditFieldsWrap" class="space-y-3 overflow-y-auto pr-1 flex-1"></div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800 shrink-0">
+        <button id="weekEditCancelBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">İptal</button>
+        <button id="weekEditSaveBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">Kaydet</button>
       </div>
     </div>
   </div>
@@ -1152,7 +1234,7 @@
 
   <script>
     /*!
-     * S-Plan v2.11 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.16 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -1195,6 +1277,7 @@
       hiddenFields: [],
       homeSummaryFields: [],
       homeSummaryFieldsByCourse: {},
+      weekNotes: {},
       scheduleTiming: JSON.parse(JSON.stringify(DEFAULT_TIMING)),
       scheduleEntries: {
         'Pazartesi': [
@@ -1315,6 +1398,7 @@
         if (Array.isArray(p.hiddenFields)) state.hiddenFields = p.hiddenFields;
         if (Array.isArray(p.homeSummaryFields)) state.homeSummaryFields = p.homeSummaryFields;
         if (p.homeSummaryFieldsByCourse && typeof p.homeSummaryFieldsByCourse === 'object') state.homeSummaryFieldsByCourse = p.homeSummaryFieldsByCourse;
+        if (p.weekNotes && typeof p.weekNotes === 'object') state.weekNotes = p.weekNotes;
         if (p.timingCustomized && p.scheduleTiming) {
           state.scheduleTiming = p.scheduleTiming;
           state.timingCustomized = true;
@@ -1349,6 +1433,7 @@
           hiddenFields: state.hiddenFields,
           homeSummaryFields: state.homeSummaryFields,
           homeSummaryFieldsByCourse: state.homeSummaryFieldsByCourse,
+          weekNotes: state.weekNotes,
           scheduleTiming: state.scheduleTiming,
           timingCustomized: state.timingCustomized,
           scheduleEntries: state.scheduleEntries,
@@ -1965,7 +2050,7 @@
           slots.push({ type: 'holiday', mondayMs: mon.getTime(), baseLabel: matched.label, label: matched.label, dateRange: formatWeekRange(mon) });
         } else {
           const wNum = lessonIdx + 1;
-          slots.push({ type: 'lesson', mondayMs: mon.getTime(), weekNumber: wNum, label: `${wNum}. Hafta`, dateRange: formatWeekRange(mon), data: weeksData[lessonIdx] });
+          slots.push({ type: 'lesson', mondayMs: mon.getTime(), weekNumber: wNum, lessonIdx, label: `${wNum}. Hafta`, dateRange: formatWeekRange(mon), data: weeksData[lessonIdx] });
           lessonIdx++;
         }
         calWeekOffset++;
@@ -2454,6 +2539,185 @@
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
+    function ensureEditablePlan(courseObj) {
+      const plan = getPlanDataForCourse(courseObj);
+      if (!plan.hasPlan) return null;
+      if (!state.customPlans[courseObj.id]) {
+        state.customPlans[courseObj.id] = {
+          headers: [...plan.headers],
+          weeks: plan.weeks.map(w => ({ ...w }))
+        };
+      }
+      return state.customPlans[courseObj.id];
+    }
+
+    function renumberPlanWeeks(planObj) {
+      if (!planObj || !Array.isArray(planObj.weeks)) return;
+      const hasHaftaCol = planObj.headers.some(h => h.toUpperCase() === 'HAFTA');
+      planObj.weeks.forEach((w, idx) => {
+        if (hasHaftaCol || w['HAFTA'] !== undefined) {
+          w['HAFTA'] = `${idx + 1}. Hafta`;
+        }
+      });
+    }
+
+    function getWeekNote(courseId, lessonIdx) {
+      return (state.weekNotes[courseId] && state.weekNotes[courseId][lessonIdx]) || '';
+    }
+
+    function setWeekNote(courseId, lessonIdx, text) {
+      const clean = (text || '').trim();
+      if (!state.weekNotes[courseId]) state.weekNotes[courseId] = {};
+      if (clean) state.weekNotes[courseId][lessonIdx] = clean;
+      else {
+        delete state.weekNotes[courseId][lessonIdx];
+        if (!Object.keys(state.weekNotes[courseId]).length) delete state.weekNotes[courseId];
+      }
+      savePersisted();
+    }
+
+    function shiftWeekNotes(courseId, pivotIdx, delta) {
+      const map = state.weekNotes[courseId];
+      if (!map) return;
+      const next = {};
+      Object.entries(map).forEach(([k, v]) => {
+        const idx = Number(k);
+        if (delta > 0) {
+          next[idx > pivotIdx ? idx + delta : idx] = v;
+        } else if (delta < 0) {
+          if (idx === pivotIdx) return;
+          next[idx > pivotIdx ? idx + delta : idx] = v;
+        }
+      });
+      if (Object.keys(next).length) state.weekNotes[courseId] = next;
+      else delete state.weekNotes[courseId];
+    }
+
+    let activeWeekActionsCtx = null;
+    function openWeekActionsModal(courseObj, lessonIdx, label, dateRange) {
+      activeWeekActionsCtx = { courseObj, lessonIdx, label, dateRange };
+      document.getElementById('weekActionsTitle').textContent = `${label} — Hafta İşlemleri`;
+      document.getElementById('weekActionsSub').textContent = `${courseObj.grade} • ${courseObj.title} (${dateRange})`;
+      const hasNote = Boolean(getWeekNote(courseObj.id, lessonIdx));
+      document.getElementById('waNoteBtnLabel').textContent = hasNote ? 'Notu Düzenle / Sil' : 'Not Ekle';
+      const m = document.getElementById('weekActionsModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      refreshIcons();
+    }
+    function closeWeekActionsModal() {
+      activeWeekActionsCtx = null;
+      const m = document.getElementById('weekActionsModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    let activeNoteCtx = null;
+    function openWeekNoteModal(courseId, lessonIdx, label, dateRange) {
+      activeNoteCtx = { courseId, lessonIdx };
+      const existing = getWeekNote(courseId, lessonIdx);
+      document.getElementById('weekNoteModalTitle').textContent = `${label} — Öğretmen Notu`;
+      document.getElementById('weekNoteModalSub').textContent = dateRange || '';
+      document.getElementById('weekNoteInput').value = existing;
+      document.getElementById('weekNoteDeleteBtn').classList.toggle('hidden', !existing);
+      const m = document.getElementById('weekNoteModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      refreshIcons();
+      setTimeout(() => document.getElementById('weekNoteInput').focus(), 50);
+    }
+    function closeWeekNoteModal() {
+      activeNoteCtx = null;
+      const m = document.getElementById('weekNoteModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    let activeEditCtx = null;
+    function openWeekEditModal(courseObj, lessonIdx, label, dateRange) {
+      const edPlan = ensureEditablePlan(courseObj);
+      if (!edPlan || !edPlan.weeks[lessonIdx]) return;
+      activeEditCtx = { courseObj, lessonIdx };
+      const row = edPlan.weeks[lessonIdx];
+      document.getElementById('weekEditModalTitle').textContent = `${label} — İçeriği Düzenle`;
+      document.getElementById('weekEditModalSub').textContent = `${courseObj.grade} • ${courseObj.title} (${dateRange})`;
+      const wrap = document.getElementById('weekEditFieldsWrap');
+      const baseCols = (edPlan.headers && edPlan.headers.length) ? edPlan.headers : Object.keys(row);
+      const editCols = baseCols.filter(h => h.toUpperCase() !== 'HAFTA');
+      wrap.innerHTML = editCols.map((h, i) => {
+        const val = row[h] || '';
+        const isShort = h.toUpperCase() === 'DERS SAATİ' || h.toUpperCase() === 'SAAT';
+        return `<div class="space-y-1">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${escapeHtml(h)}</label>
+          ${isShort
+            ? `<input type="text" data-edit-col="${escapeHtml(h)}" value="${escapeHtml(val)}" class="week-edit-input w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-950 text-xs outline-none focus:border-brand-500" />`
+            : `<textarea rows="3" data-edit-col="${escapeHtml(h)}" class="week-edit-input w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-950 text-xs outline-none focus:border-brand-500 resize-y">${escapeHtml(val)}</textarea>`
+          }
+        </div>`;
+      }).join('');
+      const m = document.getElementById('weekEditModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      refreshIcons();
+    }
+    function closeWeekEditModal() {
+      activeEditCtx = null;
+      const m = document.getElementById('weekEditModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function insertBlankWeekAfter(courseObj, lessonIdx) {
+      const edPlan = ensureEditablePlan(courseObj);
+      if (!edPlan) return;
+      const newRow = {};
+      edPlan.headers.forEach(h => {
+        if (h.toUpperCase() === 'HAFTA') newRow[h] = `${lessonIdx + 2}. Hafta`;
+        else if (h.toUpperCase() === 'DERS SAATİ' && edPlan.weeks[lessonIdx]) newRow[h] = edPlan.weeks[lessonIdx][h] || '';
+        else newRow[h] = '';
+      });
+      edPlan.weeks.splice(lessonIdx + 1, 0, newRow);
+      renumberPlanWeeks(edPlan);
+      shiftWeekNotes(courseObj.id, lessonIdx, 1);
+      savePersisted();
+      renderPlanView();
+      const targetSlotIdx = (state.currentSlots || []).findIndex(sl => sl.type === 'lesson' && sl.lessonIdx === lessonIdx + 1);
+      if (targetSlotIdx >= 0) scrollToSlide(targetSlotIdx);
+      showToast(`${lessonIdx + 2}. hafta eklendi, sonraki haftalar kaydırıldı`);
+    }
+
+    function deleteWeekAt(courseObj, lessonIdx) {
+      const edPlan = ensureEditablePlan(courseObj);
+      if (!edPlan) return;
+      if (edPlan.weeks.length <= 1) {
+        showToast('Plandaki son hafta silinemez');
+        return;
+      }
+      askConfirm(`${lessonIdx + 1}. haftayı silmek istediğinize emin misiniz? Sonraki haftalar otomatik olarak yukarı kaydırılacaktır.`, () => {
+        edPlan.weeks.splice(lessonIdx, 1);
+        renumberPlanWeeks(edPlan);
+        shiftWeekNotes(courseObj.id, lessonIdx, -1);
+        savePersisted();
+        renderPlanView();
+        const targetLesson = Math.min(lessonIdx, edPlan.weeks.length - 1);
+        const targetSlotIdx = (state.currentSlots || []).findIndex(sl => sl.type === 'lesson' && sl.lessonIdx === targetLesson);
+        if (targetSlotIdx >= 0) scrollToSlide(targetSlotIdx);
+        showToast(`${lessonIdx + 1}. hafta silindi`);
+      });
+    }
+
+    function syncFavBtnUI(isFav) {
+      const btn = document.getElementById('toggleFavBtn');
+      if (!btn) return;
+      btn.className = 'w-8 h-8 rounded-xl border flex items-center justify-center transition ' +
+        (isFav
+          ? 'border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-500'
+          : 'border-slate-200 dark:border-slate-700 text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800');
+      const icon = btn.querySelector('svg') || btn.querySelector('i');
+      if (icon) icon.classList.toggle('fill-current', isFav);
+      btn.title = isFav ? 'Favorilerden Çıkar' : 'Favorilere Ekle';
+    }
+
     function renderPlanView() {
       const courseObj = getActiveCourseObj();
       const plan = getPlanDataForCourse(courseObj);
@@ -2503,11 +2767,7 @@
           const upBtn = document.getElementById('emptyStateUploadPlanBtn');
           if (upBtn) upBtn.addEventListener('click', openSrvModal);
         }
-        const isFavEmpty = state.favorites.includes(courseObj.id);
-        const favBtnEmpty = document.getElementById('toggleFavBtn');
-        document.getElementById('toggleFavLabel').textContent = isFavEmpty ? 'Favorilerde' : 'Favoriye Ekle';
-        favBtnEmpty.classList.toggle('border-amber-300', isFavEmpty);
-        favBtnEmpty.classList.toggle('text-amber-600', isFavEmpty);
+        syncFavBtnUI(state.favorites.includes(courseObj.id));
         refreshIcons();
         return;
       }
@@ -2534,11 +2794,7 @@
         }
       }
 
-      const isFav = state.favorites.includes(courseObj.id);
-      const favBtn = document.getElementById('toggleFavBtn');
-      document.getElementById('toggleFavLabel').textContent = isFav ? 'Favorilerde' : 'Favoriye Ekle';
-      favBtn.classList.toggle('border-amber-300', isFav);
-      favBtn.classList.toggle('text-amber-600', isFav);
+      syncFavBtnUI(state.favorites.includes(courseObj.id));
 
       document.querySelectorAll('.view-mode-btn').forEach(btn => {
         const active = btn.dataset.viewMode === state.viewMode;
@@ -2609,21 +2865,66 @@
                   </div>
                   <h3 class="text-xl sm:text-2xl font-extrabold mt-1">${slot.label}</h3>
                 </div>
-                ${slot.data['DERS SAATİ'] ? `<span class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Ders Saati: ${slot.data['DERS SAATİ']}</span>` : ''}
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${slot.data['DERS SAATİ'] ? `<span class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Ders Saati: ${slot.data['DERS SAATİ']}</span>` : ''}
+                  <button type="button" data-week-actions="${slot.lessonIdx}" class="week-actions-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i><span>Hafta İşlemleri</span>
+                  </button>
+                </div>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-                ${fields.length === 0 ? '<div class="col-span-full text-xs text-slate-400 italic">Tüm içerik alanları gizlendi. "Alanlar / Sırala" düğmesinden alan seçebilirsiniz.</div>' : fields.map(f => `
+                ${fields.length === 0 ? `<div class="col-span-full p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
+                  <p class="text-xs text-slate-500 dark:text-slate-400 italic">Bu hafta için henüz içerik girilmemiş (veya tüm alanlar gizlenmiş).</p>
+                  <button type="button" data-week-edit="${slot.lessonIdx}" class="week-edit-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 transition">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Bu Haftayı Doldur</span>
+                  </button>
+                </div>` : fields.map(f => `
                   <div class="p-3 sm:p-4 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-300/70 dark:border-slate-700/60">
                     <h4 class="font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">${f}</h4>
                     <div class="whitespace-pre-line text-slate-800 dark:text-slate-200">${escapeHtml(slot.data[f])}</div>
                   </div>
                 `).join('')}
               </div>
+              ${(() => {
+                const wNote = getWeekNote(courseObj.id, slot.lessonIdx);
+                return wNote ? `
+                  <div class="p-3 rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 flex items-start justify-between gap-2.5">
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 flex items-center gap-1.5 mb-1">
+                        <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i><span>Öğretmen Notu</span>
+                      </div>
+                      <div class="text-xs whitespace-pre-line text-amber-950 dark:text-amber-100">${escapeHtml(wNote)}</div>
+                    </div>
+                    <button type="button" data-week-note="${slot.lessonIdx}" class="week-note-btn shrink-0 px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-[11px] font-semibold hover:bg-amber-200 transition">Düzenle</button>
+                  </div>` : '';
+              })()}
+
             </div>`;
         }).join('');
 
         cardBox.innerHTML = `<div id="weekCarousel" class="week-carousel no-scrollbar">${slidesHtml}</div>`;
         setupCarousel();
+        cardBox.querySelectorAll('.week-note-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const lIdx = Number(btn.dataset.weekNote);
+            const sl = (state.currentSlots || []).find(x => x.type === 'lesson' && x.lessonIdx === lIdx);
+            openWeekNoteModal(courseObj.id, lIdx, sl ? sl.label : `${lIdx + 1}. Hafta`, sl ? sl.dateRange : '');
+          });
+        });
+        cardBox.querySelectorAll('.week-edit-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const lIdx = Number(btn.dataset.weekEdit);
+            const sl = (state.currentSlots || []).find(x => x.type === 'lesson' && x.lessonIdx === lIdx);
+            openWeekEditModal(courseObj, lIdx, sl ? sl.label : `${lIdx + 1}. Hafta`, sl ? sl.dateRange : '');
+          });
+        });
+        cardBox.querySelectorAll('.week-actions-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const lIdx = Number(btn.dataset.weekActions);
+            const sl = (state.currentSlots || []).find(x => x.type === 'lesson' && x.lessonIdx === lIdx);
+            openWeekActionsModal(courseObj, lIdx, sl ? sl.label : `${lIdx + 1}. Hafta`, sl ? sl.dateRange : '');
+          });
+        });
       } else {
         cardBox.classList.add('hidden');
         tableBox.classList.remove('hidden');
@@ -2647,7 +2948,10 @@
                     </tr>`;
                   }
                   return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 align-top">
-                    <td class="p-3 whitespace-nowrap font-medium text-brand-700 dark:text-brand-100">${s.dateRange}</td>
+                    <td class="p-3 whitespace-nowrap font-medium text-brand-700 dark:text-brand-100">
+                      <div>${s.dateRange}</div>
+                      ${getWeekNote(courseObj.id, s.lessonIdx) ? `<div class="mt-1 px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-semibold whitespace-normal max-w-[160px]">Not: ${escapeHtml(getWeekNote(courseObj.id, s.lessonIdx))}</div>` : ''}
+                    </td>
                     ${cols.map(c => `<td class="p-3 whitespace-pre-line min-w-[140px]">${escapeHtml(s.data[c] || '')}</td>`).join('')}
                   </tr>`;
                 }).join('')}
@@ -2658,6 +2962,7 @@
 
       syncCurrentWeekBanner();
       refreshIcons();
+      syncFavBtnUI(state.favorites.includes(courseObj.id));
     }
 
     function renderAll() {
@@ -2943,7 +3248,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.11\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.16\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -2987,7 +3292,7 @@
       }
       const sections = {};
       if (selected.includes('plans')) {
-        sections.plans = { customPlans: state.customPlans || {} };
+        sections.plans = { customPlans: state.customPlans || {}, weekNotes: state.weekNotes || {} };
       }
       if (selected.includes('schedule')) {
         sections.schedule = {
@@ -3030,7 +3335,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.11',
+        version: 'v2.16',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
@@ -3062,6 +3367,9 @@
         const restoredLabels = [];
         if (sec.plans && typeof sec.plans.customPlans === 'object') {
           state.customPlans = { ...state.customPlans, ...sec.plans.customPlans };
+          if (sec.plans.weekNotes && typeof sec.plans.weekNotes === 'object') {
+            state.weekNotes = { ...state.weekNotes, ...sec.plans.weekNotes };
+          }
           Object.keys(remoteFetchState).forEach(k => delete remoteFetchState[k]);
           restoredLabels.push(`Planlar (${Object.keys(sec.plans.customPlans).length})`);
         }
@@ -3114,12 +3422,14 @@
 
     document.getElementById('resetOnlyPlansBtn').addEventListener('click', () => {
       const cnt = Object.keys(state.customPlans || {}).length;
-      if (!cnt) {
+      const noteCnt = Object.keys(state.weekNotes || {}).length;
+      if (!cnt && !noteCnt) {
         showToast('Silinecek yüklü plan bulunmuyor');
         return;
       }
-      askConfirm(`Yüklü olan tüm (${cnt}) yıllık planı silmek istediğinize emin misiniz? Dersleriniz, programınız ve ayarlarınız korunur.`, () => {
+      askConfirm(`Yüklü olan tüm (${cnt}) yıllık planı ve hafta notlarını silmek istediğinize emin misiniz? Dersleriniz, programınız ve ayarlarınız korunur.`, () => {
         state.customPlans = {};
+        state.weekNotes = {};
         Object.keys(remoteFetchState).forEach(k => delete remoteFetchState[k]);
         savePersisted();
         renderAll();
@@ -3307,7 +3617,7 @@
       if (e.key === 'ArrowRight') stepWeek(1);
     });
 
-    document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+    function downloadActiveCourseJson() {
       const courseObj = getActiveCourseObj();
       const plan = getPlanDataForCourse(courseObj);
       if (!plan.hasPlan) { showToast('Bu ders için yüklü plan bulunamadı; önce Excel veya JSON yükleyin'); return; }
@@ -3326,7 +3636,7 @@
       a.click();
       URL.revokeObjectURL(url);
       showToast('JSON dosyası indirildi');
-    });
+    }
 
     const printModal = document.getElementById('printSetupModal');
 
@@ -4220,7 +4530,7 @@
     });
 
     document.getElementById('exportSingleActiveBtn').addEventListener('click', () => {
-      document.getElementById('downloadJsonBtn').click();
+      downloadActiveCourseJson();
     });
 
     const selectedExportCourseIds = new Set();
@@ -4403,6 +4713,68 @@
     window.addEventListener('pageshow', refreshLiveScheduleViews);
     window.addEventListener('focus', refreshLiveScheduleViews);
     document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+    document.getElementById('weekActionsCloseBtn').addEventListener('click', closeWeekActionsModal);
+    document.getElementById('weekActionsModal').addEventListener('click', e => {
+      if (e.target === e.currentTarget) closeWeekActionsModal();
+    });
+    document.getElementById('waNoteBtn').addEventListener('click', () => {
+      if (!activeWeekActionsCtx) return;
+      const { courseObj, lessonIdx, label, dateRange } = activeWeekActionsCtx;
+      closeWeekActionsModal();
+      openWeekNoteModal(courseObj.id, lessonIdx, label, dateRange);
+    });
+    document.getElementById('waEditBtn').addEventListener('click', () => {
+      if (!activeWeekActionsCtx) return;
+      const { courseObj, lessonIdx, label, dateRange } = activeWeekActionsCtx;
+      closeWeekActionsModal();
+      openWeekEditModal(courseObj, lessonIdx, label, dateRange);
+    });
+    document.getElementById('waInsertBtn').addEventListener('click', () => {
+      if (!activeWeekActionsCtx) return;
+      const { courseObj, lessonIdx } = activeWeekActionsCtx;
+      closeWeekActionsModal();
+      insertBlankWeekAfter(courseObj, lessonIdx);
+    });
+    document.getElementById('waDeleteBtn').addEventListener('click', () => {
+      if (!activeWeekActionsCtx) return;
+      const { courseObj, lessonIdx } = activeWeekActionsCtx;
+      closeWeekActionsModal();
+      deleteWeekAt(courseObj, lessonIdx);
+    });
+    document.getElementById('weekNoteCloseBtn').addEventListener('click', closeWeekNoteModal);
+    document.getElementById('weekNoteCancelBtn').addEventListener('click', closeWeekNoteModal);
+    document.getElementById('weekNoteSaveBtn').addEventListener('click', () => {
+      if (!activeNoteCtx) return;
+      const val = document.getElementById('weekNoteInput').value;
+      setWeekNote(activeNoteCtx.courseId, activeNoteCtx.lessonIdx, val);
+      closeWeekNoteModal();
+      renderPlanView();
+      showToast(val.trim() ? 'Hafta notu kaydedildi' : 'Hafta notu temizlendi');
+    });
+    document.getElementById('weekNoteDeleteBtn').addEventListener('click', () => {
+      if (!activeNoteCtx) return;
+      setWeekNote(activeNoteCtx.courseId, activeNoteCtx.lessonIdx, '');
+      closeWeekNoteModal();
+      renderPlanView();
+      showToast('Hafta notu silindi');
+    });
+    document.getElementById('weekEditCloseBtn').addEventListener('click', closeWeekEditModal);
+    document.getElementById('weekEditCancelBtn').addEventListener('click', closeWeekEditModal);
+    document.getElementById('weekEditSaveBtn').addEventListener('click', () => {
+      if (!activeEditCtx) return;
+      const { courseObj, lessonIdx } = activeEditCtx;
+      const edPlan = ensureEditablePlan(courseObj);
+      if (!edPlan || !edPlan.weeks[lessonIdx]) return;
+      document.querySelectorAll('#weekEditFieldsWrap .week-edit-input').forEach(inp => {
+        const col = inp.dataset.editCol;
+        if (col) edPlan.weeks[lessonIdx][col] = inp.value;
+      });
+      savePersisted();
+      closeWeekEditModal();
+      renderPlanView();
+      renderHomeHeroCard();
+      showToast(`${lessonIdx + 1}. hafta güncellendi`);
+    });
     document.getElementById('confirmOkBtn').addEventListener('click', () => {
       const fn = pendingConfirmAction;
       closeConfirmModal();
