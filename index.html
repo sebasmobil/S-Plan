@@ -561,6 +561,47 @@
           <p class="text-[11px] text-violet-700/80 dark:text-violet-400/80 mt-1">Tüm sınıflardaki dersleri ekle, adını değiştir veya sil</p>
         </button>
       </div>
+      <!-- Yedekleme ve Sıfırlama -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-300/80 dark:border-slate-800 p-5 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-sm font-bold mb-1 flex items-center gap-1.5">
+            <i data-lucide="database-backup" class="w-4 h-4 text-brand-600 dark:text-brand-100"></i>
+            Yedekleme &amp; Geri Yükleme
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Hangi verilerin yedekleneceğini tek tek seçerek JSON yedeği alın veya mevcut bir yedeği geri yükleyin.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="openBackupModalBtn" type="button" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-sm transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Detaylı Yedekle</span>
+            </button>
+            <label class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100/90 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>Yedekten Geri Yükle</span>
+              <input id="restoreBackupInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+          <h2 class="text-sm font-bold mb-1 flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            Sıfırlama Seçenekleri
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">İsterseniz yalnızca planları veya programı, isterseniz tüm uygulamayı fabrika ayarlarına döndürün.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button id="resetOnlyPlansBtn" type="button" class="px-3 py-2.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50/80 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 text-xs font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/40 transition text-center">
+              Planları Sıfırla
+            </button>
+            <button id="resetOnlyScheduleBtn" type="button" class="px-3 py-2.5 rounded-xl border border-orange-300 dark:border-orange-700 bg-orange-50/80 dark:bg-orange-950/30 text-orange-800 dark:text-orange-200 text-xs font-semibold hover:bg-orange-100 dark:hover:bg-orange-900/40 transition text-center">
+              Programı Sıfırla
+            </button>
+            <button id="resetFullAppBtn" type="button" class="px-3 py-2.5 rounded-xl border border-rose-300 dark:border-rose-700 bg-rose-50/80 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-100 dark:hover:bg-rose-900/40 transition text-center">
+              Tüm Uygulamayı Sıfırla
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
         S-Plan • v2.1
       </div>
@@ -964,6 +1005,82 @@
             <span>Yeni Ders Oluştur ve Aç</span>
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detaylı Yedekleme Modalı -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-300/80 dark:border-slate-800 max-w-md w-full shadow-2xl max-h-[88vh] flex flex-col overflow-hidden anim-fade">
+      <div class="shrink-0 flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-300/80 dark:border-slate-800">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="database-backup" class="w-5 h-5 text-brand-600"></i>
+          Detaylı Yedekleme
+        </h3>
+        <button id="closeBackupModal" type="button" class="p-1.5 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-100 border border-brand-100 dark:border-brand-700 hover:bg-brand-100 transition shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-3 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-500 dark:text-slate-400">Yedeğe dahil edilecek bölümleri seçin:</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="backupSelectAllBtn" type="button" class="text-[11px] font-semibold text-brand-600 dark:text-brand-100 hover:underline">Tümü</button>
+            <span class="text-slate-300 dark:text-slate-700">|</span>
+            <button id="backupSelectNoneBtn" type="button" class="text-[11px] font-semibold text-slate-500 hover:underline">Hiçbiri</button>
+          </div>
+        </div>
+        <div id="backupChecklist" class="space-y-2">
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-800/60 cursor-pointer">
+            <input type="checkbox" data-bk-key="plans" checked class="mt-0.5 rounded accent-brand-600" />
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-slate-800 dark:text-slate-100">Yüklü Yıllık Planlar <span id="bkCountPlans" class="text-[11px] font-normal text-slate-500"></span></div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">Sunucudan indirilen veya cihazdan yüklenen tüm ders planları</div>
+            </div>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-800/60 cursor-pointer">
+            <input type="checkbox" data-bk-key="schedule" checked class="mt-0.5 rounded accent-brand-600" />
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-slate-800 dark:text-slate-100">Ders Programı &amp; Zil Saatleri <span id="bkCountSchedule" class="text-[11px] font-normal text-slate-500"></span></div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">Haftalık ders programı, hızlı ders kalıpları ve teneffüs/zil ayarları</div>
+            </div>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-800/60 cursor-pointer">
+            <input type="checkbox" data-bk-key="favorites" checked class="mt-0.5 rounded accent-brand-600" />
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-slate-800 dark:text-slate-100">Favoriler &amp; Özet/Alan Tercihleri <span id="bkCountFavs" class="text-[11px] font-normal text-slate-500"></span></div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">Favori dersler, ders bazlı Özeti Seç alanları ve gizlenen/sıralanan sütunlar</div>
+            </div>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-800/60 cursor-pointer">
+            <input type="checkbox" data-bk-key="catalog" checked class="mt-0.5 rounded accent-brand-600" />
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-slate-800 dark:text-slate-100">Özel Dersler &amp; Ders Düzenlemeleri</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">Yeni eklediğiniz, adını değiştirdiğiniz veya sildiğiniz dersler</div>
+            </div>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-800/60 cursor-pointer">
+            <input type="checkbox" data-bk-key="calendar" checked class="mt-0.5 rounded accent-brand-600" />
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-slate-800 dark:text-slate-100">Takvim, Tatiller &amp; Yazdırma Bilgileri</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">Eğitim yılı tarihleri, tatiller, okul/müdür ve öğretmen imza bilgileri</div>
+            </div>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-800/60 cursor-pointer">
+            <input type="checkbox" data-bk-key="appearance" checked class="mt-0.5 rounded accent-brand-600" />
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-slate-800 dark:text-slate-100">Tema, Renk, Yazı Boyutu &amp; Sunucu</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">Tema modu, sonsuz renk seçimi, yazı boyutu ve sunucu adresi</div>
+            </div>
+          </label>
+        </div>
+      </div>
+      <div class="shrink-0 flex items-center justify-end gap-2 px-4 sm:px-5 py-3.5 border-t border-slate-300/80 dark:border-slate-800">
+        <button id="cancelBackupModalBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Kapat</button>
+        <button id="downloadSelectiveBackupBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Seçilenleri Yedekle (.json)</span>
+        </button>
       </div>
     </div>
   </div>
@@ -2219,7 +2336,7 @@
             const val = curSlot.data && curSlot.data[f] ? curSlot.data[f] : '—';
             return `<div class="${light ? 'bg-slate-900/10 border-slate-900/15' : 'bg-white/12 border-white/15'} backdrop-blur-sm rounded-xl px-3 py-2 border min-w-0">
               <div class="text-[10px] font-bold uppercase tracking-wider ${light ? 'text-slate-700' : 'text-white/75'} truncate">${escapeHtml(f)}</div>
-              <div class="text-xs font-medium ${light ? 'text-slate-900' : 'text-white'} mt-0.5 line-clamp-3 whitespace-pre-line">${escapeHtml(val)}</div>
+              <div class="text-xs font-medium ${light ? 'text-slate-900' : 'text-white'} mt-0.5 whitespace-pre-line break-words leading-relaxed">${escapeHtml(val)}</div>
             </div>`;
           }).join('');
         }
@@ -2782,6 +2899,206 @@
       closeReportIssueModal();
       window.location.href = mailtoUrl;
       showToast('E-posta uygulaması açılıyor...');
+    });
+
+    function openBackupModal() {
+      const planCount = Object.keys(state.customPlans || {}).length;
+      const schedCount = Object.values(state.scheduleEntries || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
+      const favCount = (state.favorites || []).length;
+      document.getElementById('bkCountPlans').textContent = `(${planCount} plan)`;
+      document.getElementById('bkCountSchedule').textContent = `(${schedCount} ders saati)`;
+      document.getElementById('bkCountFavs').textContent = `(${favCount} favori)`;
+      const m = document.getElementById('backupModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeBackupModal() {
+      const m = document.getElementById('backupModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    document.getElementById('openBackupModalBtn').addEventListener('click', openBackupModal);
+    document.getElementById('closeBackupModal').addEventListener('click', closeBackupModal);
+    document.getElementById('cancelBackupModalBtn').addEventListener('click', closeBackupModal);
+    document.getElementById('backupModal').addEventListener('click', e => {
+      if (e.target.id === 'backupModal') closeBackupModal();
+    });
+    document.getElementById('backupSelectAllBtn').addEventListener('click', () => {
+      document.querySelectorAll('#backupChecklist input[type="checkbox"]').forEach(cb => cb.checked = true);
+    });
+    document.getElementById('backupSelectNoneBtn').addEventListener('click', () => {
+      document.querySelectorAll('#backupChecklist input[type="checkbox"]').forEach(cb => cb.checked = false);
+    });
+    document.getElementById('downloadSelectiveBackupBtn').addEventListener('click', () => {
+      const selected = Array.from(document.querySelectorAll('#backupChecklist input[type="checkbox"]:checked')).map(cb => cb.dataset.bkKey);
+      if (!selected.length) {
+        showToast('Lütfen en az bir bölüm seçin');
+        return;
+      }
+      const sections = {};
+      if (selected.includes('plans')) {
+        sections.plans = { customPlans: state.customPlans || {} };
+      }
+      if (selected.includes('schedule')) {
+        sections.schedule = {
+          scheduleEntries: state.scheduleEntries,
+          schedulePresets: state.schedulePresets,
+          scheduleTiming: state.scheduleTiming,
+          timingCustomized: state.timingCustomized
+        };
+      }
+      if (selected.includes('favorites')) {
+        sections.favorites = {
+          favorites: state.favorites,
+          homeSummaryFields: state.homeSummaryFields,
+          homeSummaryFieldsByCourse: state.homeSummaryFieldsByCourse,
+          fieldOrder: state.fieldOrder,
+          hiddenFields: state.hiddenFields
+        };
+      }
+      if (selected.includes('catalog')) {
+        sections.catalog = {
+          customCatalog: state.customCatalog,
+          deletedCourseIds: state.deletedCourseIds,
+          selectedGrade: state.selectedGrade,
+          selectedCourseId: state.selectedCourseId
+        };
+      }
+      if (selected.includes('calendar')) {
+        sections.calendar = {
+          calendar: state.calendar,
+          printMeta: state.printMeta
+        };
+      }
+      if (selected.includes('appearance')) {
+        sections.appearance = {
+          theme: state.theme,
+          accentHex: state.accentHex,
+          fontSize: state.fontSize,
+          serverBaseUrl: state.serverBaseUrl
+        };
+      }
+      const payload = {
+        app: 'S-Plan',
+        version: 'v2.1',
+        backupFormat: 'splan_backup_v1',
+        exportedAt: new Date().toISOString(),
+        includedSections: selected,
+        sections
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const dStr = new Date().toISOString().slice(0, 10);
+      a.download = `S-Plan_Yedek_${dStr}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      closeBackupModal();
+      showToast('Seçilen veriler yedeklendi');
+    });
+
+    document.getElementById('restoreBackupInput').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        const sec = data && data.sections ? data.sections : null;
+        if (!sec || typeof sec !== 'object') {
+          showToast('Geçersiz S-Plan yedek dosyası');
+          return;
+        }
+        const restoredLabels = [];
+        if (sec.plans && typeof sec.plans.customPlans === 'object') {
+          state.customPlans = { ...state.customPlans, ...sec.plans.customPlans };
+          Object.keys(remoteFetchState).forEach(k => delete remoteFetchState[k]);
+          restoredLabels.push(`Planlar (${Object.keys(sec.plans.customPlans).length})`);
+        }
+        if (sec.schedule) {
+          if (sec.schedule.scheduleEntries) state.scheduleEntries = sec.schedule.scheduleEntries;
+          if (Array.isArray(sec.schedule.schedulePresets)) state.schedulePresets = sec.schedule.schedulePresets;
+          if (sec.schedule.scheduleTiming) state.scheduleTiming = sec.schedule.scheduleTiming;
+          if (typeof sec.schedule.timingCustomized === 'boolean') state.timingCustomized = sec.schedule.timingCustomized;
+          restoredLabels.push('Ders Programı');
+        }
+        if (sec.favorites) {
+          if (Array.isArray(sec.favorites.favorites)) state.favorites = sec.favorites.favorites;
+          if (Array.isArray(sec.favorites.homeSummaryFields)) state.homeSummaryFields = sec.favorites.homeSummaryFields;
+          if (sec.favorites.homeSummaryFieldsByCourse) state.homeSummaryFieldsByCourse = sec.favorites.homeSummaryFieldsByCourse;
+          if (Array.isArray(sec.favorites.fieldOrder)) state.fieldOrder = sec.favorites.fieldOrder;
+          if (Array.isArray(sec.favorites.hiddenFields)) state.hiddenFields = sec.favorites.hiddenFields;
+          restoredLabels.push('Favoriler & Tercihler');
+        }
+        if (sec.catalog) {
+          if (sec.catalog.customCatalog) state.customCatalog = sec.catalog.customCatalog;
+          if (Array.isArray(sec.catalog.deletedCourseIds)) state.deletedCourseIds = sec.catalog.deletedCourseIds;
+          applyCatalogOverrides();
+          if (sec.catalog.selectedGrade && SEED_DATA.catalog[sec.catalog.selectedGrade]) state.selectedGrade = sec.catalog.selectedGrade;
+          if (sec.catalog.selectedCourseId) state.selectedCourseId = sec.catalog.selectedCourseId;
+          restoredLabels.push('Dersler');
+        }
+        if (sec.calendar) {
+          if (sec.calendar.calendar) state.calendar = { ...DEFAULT_CALENDAR, ...sec.calendar.calendar };
+          if (sec.calendar.printMeta) state.printMeta = { ...state.printMeta, ...sec.calendar.printMeta };
+          restoredLabels.push('Takvim & Yazdırma');
+        }
+        if (sec.appearance) {
+          if (sec.appearance.theme) state.theme = sec.appearance.theme;
+          if (sec.appearance.accentHex) state.accentHex = sec.appearance.accentHex;
+          if (sec.appearance.fontSize) state.fontSize = Number(sec.appearance.fontSize);
+          if (sec.appearance.serverBaseUrl !== undefined) state.serverBaseUrl = sec.appearance.serverBaseUrl;
+          restoredLabels.push('Tema & Ayarlar');
+        }
+        savePersisted();
+        applyTheme();
+        applyAccent();
+        applyFontSize();
+        syncSlotToCurrentWeek();
+        renderAll();
+        showToast(restoredLabels.length ? `Geri yüklendi: ${restoredLabels.join(', ')}` : 'Yedekte geri yüklenecek bölüm bulunamadı');
+      } catch (err) {
+        showToast('Yedek dosyası okunamadı');
+      }
+    });
+
+    document.getElementById('resetOnlyPlansBtn').addEventListener('click', () => {
+      const cnt = Object.keys(state.customPlans || {}).length;
+      if (!cnt) {
+        showToast('Silinecek yüklü plan bulunmuyor');
+        return;
+      }
+      askConfirm(`Yüklü olan tüm (${cnt}) yıllık planı silmek istediğinize emin misiniz? Dersleriniz, programınız ve ayarlarınız korunur.`, () => {
+        state.customPlans = {};
+        Object.keys(remoteFetchState).forEach(k => delete remoteFetchState[k]);
+        savePersisted();
+        renderAll();
+        showToast('Tüm yüklü planlar sıfırlandı');
+      });
+    });
+
+    document.getElementById('resetOnlyScheduleBtn').addEventListener('click', () => {
+      askConfirm('Haftalık ders programını, hızlı kalıpları ve zil/teneffüs saatlerini sıfırlamak istediğinize emin misiniz?', () => {
+        state.scheduleEntries = {};
+        state.schedulePresets = [];
+        state.activePresetIdx = 0;
+        state.scheduleTiming = JSON.parse(JSON.stringify(DEFAULT_TIMING));
+        state.timingCustomized = false;
+        savePersisted();
+        renderAll();
+        showToast('Ders programı sıfırlandı');
+      });
+    });
+
+    document.getElementById('resetFullAppBtn').addEventListener('click', () => {
+      askConfirm('DİKKAT: Tüm yüklü planlar, ders programı, favoriler, eklenen dersler ve tema ayarları kalıcı olarak silinecek ve uygulama sıfırlanacak. Emin misiniz?', async () => {
+        try { localStorage.removeItem('yillik_plan_app_v2'); } catch (e) {}
+        try { localStorage.removeItem('splan_theme_cache'); } catch (e) {}
+        try { localStorage.removeItem('splan_plans_fallback'); } catch (e) {}
+        await idbSet('customPlans', {});
+        location.reload();
+      });
     });
 
     document.querySelectorAll('.sched-group-btn').forEach(btn => {
