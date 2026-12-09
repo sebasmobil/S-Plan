@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.1 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.2 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -22,6 +22,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta id="themeColorMeta" name="theme-color" content="#f1f5f9" />
+  <meta id="colorSchemeMeta" name="color-scheme" content="light dark" />
   <script>
     try {
       const saved = JSON.parse(localStorage.getItem('yillik_plan_app_v2') || '{}');
@@ -32,6 +33,7 @@
       document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
       document.documentElement.style.backgroundColor = bg;
       document.getElementById('themeColorMeta').setAttribute('content', bg);
+      document.getElementById('colorSchemeMeta').setAttribute('content', isDark ? 'dark' : 'light');
     } catch (e) {}
   </script>
   <title>S-Plan — Öğretmen Yıllık Plan Sistemi</title>
@@ -218,7 +220,7 @@
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-300/80 dark:border-slate-800">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/50 py-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.1</span>
+      <span>v2.2</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -630,7 +632,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.1
+        S-Plan • v2.2
       </div>
     </section>
   </main>
@@ -1152,7 +1154,7 @@
 
   <script>
     /*!
-     * S-Plan v2.1 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.2 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -1481,18 +1483,21 @@
       document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
       document.documentElement.style.backgroundColor = bgHex;
       if (document.body) document.body.style.backgroundColor = bgHex;
-      const oldTc = document.getElementById('themeColorMeta');
-      if (oldTc) oldTc.remove();
-      const newTc = document.createElement('meta');
-      newTc.id = 'themeColorMeta';
-      newTc.name = 'theme-color';
-      newTc.content = bgHex;
-      document.head.appendChild(newTc);
-      requestAnimationFrame(() => {
+      const csMeta = document.getElementById('colorSchemeMeta');
+      if (csMeta) csMeta.setAttribute('content', isDark ? 'dark' : 'light');
+      const tcMeta = document.getElementById('themeColorMeta');
+      const nudgeHex = isDark ? '#020618' : '#f1f5f8';
+      if (tcMeta) {
+        tcMeta.setAttribute('content', nudgeHex);
+      }
+      clearTimeout(window.__tcNudgeTimer);
+      window.__tcNudgeTimer = setTimeout(() => {
+        const curTc = document.getElementById('themeColorMeta');
+        if (curTc) curTc.setAttribute('content', bgHex);
         const y = window.scrollY;
         window.scrollTo(0, y + 1);
         window.scrollTo(0, y);
-      });
+      }, 35);
 
       document.querySelectorAll('.theme-btn').forEach(btn => {
         const active = btn.dataset.themeVal === state.theme;
@@ -2926,7 +2931,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.1\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.2\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -3013,7 +3018,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.1',
+        version: 'v2.2',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
