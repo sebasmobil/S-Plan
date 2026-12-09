@@ -2410,7 +2410,7 @@
           state.activeTab = 'plans';
           savePersisted();
           renderAll();
-          requestAnimationFrame(scrollToTimelineTop);
+          requestAnimationFrame(() => { scrollToTimelineTop(false); setTimeout(() => scrollToTimelineTop(false), 60); });
         });
       });
     }
@@ -2831,10 +2831,13 @@
     function scrollToTimelineTop(smooth = false) {
       const wrap = document.getElementById('timelineStripWrap');
       const hdr = document.querySelector('header');
-      if (!wrap) return;
+      if (!wrap || wrap.classList.contains('hidden')) {
+        window.scrollTo({ top: 0, behavior: smooth === true ? 'smooth' : 'instant' });
+        return;
+      }
       const hdrH = hdr ? hdr.offsetHeight : 0;
       const y = wrap.getBoundingClientRect().top + window.scrollY - hdrH - 8;
-      window.scrollTo({ top: Math.max(0, y), behavior: smooth ? 'smooth' : 'auto' });
+      window.scrollTo({ top: Math.max(0, y), behavior: smooth === true ? 'smooth' : 'instant' });
     }
 
     function stepWeek(delta) {
@@ -2884,7 +2887,7 @@
       }
       state.activeTab = 'plans';
       renderAll();
-      requestAnimationFrame(scrollToTimelineTop);
+      requestAnimationFrame(() => { scrollToTimelineTop(false); setTimeout(() => scrollToTimelineTop(false), 60); });
     });
 
     document.getElementById('deleteLoadedPlanBtn').addEventListener('click', () => {
@@ -3090,7 +3093,7 @@
         }
         savePersisted();
         applyTheme();
-        applyAccent();
+        applyAccentColor();
         applyFontSize();
         syncSlotToCurrentWeek();
         renderAll();
