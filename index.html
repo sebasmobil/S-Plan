@@ -3230,19 +3230,7 @@
     });
 
     document.querySelectorAll('.theme-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.theme = btn.dataset.themeVal;
-        savePersisted();
-        applyTheme();
-        const isIOS = window.navigator.standalone === true || /iPad|iPhone|iPod/.test(navigator.userAgent);
-        if (isIOS) {
-          try {
-            sessionStorage.setItem('splan_reopen_tab', state.activeTab || 'settings');
-            sessionStorage.setItem('splan_reopen_y', String(window.scrollY || 0));
-          } catch (e) {}
-          setTimeout(() => location.reload(), 40);
-        }
-      });
+      btn.addEventListener('click', () => { state.theme = btn.dataset.themeVal; savePersisted(); applyTheme(); });
     });
 
     document.querySelectorAll('.accent-swatch').forEach(btn => {
@@ -4536,25 +4524,13 @@
     });
 
     loadPersisted();
-    let __reopenTab = 'home';
-    let __reopenY = 0;
-    try {
-      const rt = sessionStorage.getItem('splan_reopen_tab');
-      if (rt) {
-        __reopenTab = rt;
-        __reopenY = Number(sessionStorage.getItem('splan_reopen_y') || 0);
-        sessionStorage.removeItem('splan_reopen_tab');
-        sessionStorage.removeItem('splan_reopen_y');
-      }
-    } catch (e) {}
-    state.activeTab = __reopenTab;
+    state.activeTab = 'home';
     const __initTodayIdx = getTodayDayIndex();
     state.homeActiveDayIdx = __initTodayIdx;
     state.schedGroup = __initTodayIdx >= 5 ? 'weekend' : 'weekday';
     state.schedEditDay = WEEKDAYS_ALL[__initTodayIdx];
     syncSlotToCurrentWeek();
     renderAll();
-    if (__reopenY > 0) requestAnimationFrame(() => window.scrollTo(0, __reopenY));
     idbGet('customPlans').then(savedPlans => {
       if (savedPlans && typeof savedPlans === 'object' && Object.keys(savedPlans).length) {
         state.customPlans = { ...savedPlans, ...state.customPlans };
