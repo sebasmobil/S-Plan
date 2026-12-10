@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.28 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.30 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -218,7 +218,7 @@
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950 border-b border-slate-300/80 dark:border-slate-800" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-950 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.28</span>
+      <span>v2.30</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -313,7 +313,7 @@
           <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Sınıfa tıklayın, o sınıfın dersleri hemen aşağıda açılsın.</p>
           <div id="homeGradeGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
         </div>
-        <div class="pt-3 border-t border-slate-300/80 dark:border-slate-800">
+        <div id="homeCoursesWrap" class="hidden pt-3 border-t border-slate-300/80 dark:border-slate-800">
           <div class="flex items-center justify-between mb-2.5">
             <span id="homeCoursesTitle" class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-100">3. Sınıf Dersleri</span>
             <span id="homeCoursesCount" class="text-xs text-slate-400"></span>
@@ -639,7 +639,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.28
+        S-Plan • v2.30
       </div>
     </section>
   </main>
@@ -1249,7 +1249,7 @@
 
   <script>
     /*!
-     * S-Plan v2.28 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.30 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -1278,6 +1278,7 @@
     const state = {
       activeTab: 'home',
       selectedGrade: '3. Sınıf',
+      homeSelectedGrade: '',
       selectedCourseId: '3_sınıf_fen_bilimleri',
       activeSlotIdx: 0,
       viewMode: 'card',
@@ -1430,6 +1431,7 @@
         if (Array.isArray(p.deletedCourseIds)) state.deletedCourseIds = p.deletedCourseIds;
         applyCatalogOverrides();
         if (p.selectedGrade && SEED_DATA.catalog[p.selectedGrade]) state.selectedGrade = p.selectedGrade;
+        if (p.homeSelectedGrade !== undefined) state.homeSelectedGrade = (p.homeSelectedGrade && SEED_DATA.catalog[p.homeSelectedGrade]) ? p.homeSelectedGrade : '';
         if (p.selectedCourseId) state.selectedCourseId = p.selectedCourseId;
         if (p.customPlans && typeof p.customPlans === 'object') state.customPlans = p.customPlans;
       } catch (e) {}
@@ -1455,6 +1457,7 @@
           schedulePresets: state.schedulePresets,
           printMeta: state.printMeta,
           selectedGrade: state.selectedGrade,
+          homeSelectedGrade: state.homeSelectedGrade,
           selectedCourseId: state.selectedCourseId,
           customCatalog: state.customCatalog,
           deletedCourseIds: state.deletedCourseIds
@@ -1840,6 +1843,22 @@
       const todayIdx = getTodayDayIndex();
       const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
 
+      // Hafta boyunca her sınıf+ders için 1/4, 2/4, 3/4, 4/4 sıra numarasını hesapla
+      const seqCounters = {};
+      const slotSeqMap = {};
+      WEEKDAYS_ALL.forEach(dName => {
+        const sorted = [...(state.scheduleEntries[dName] || [])]
+          .filter(e => e && e.courseTitle)
+          .sort((a, b) => Number(a.period) - Number(b.period));
+        sorted.forEach(e => {
+          const clsKey = String(e.className || e.grade || '').trim();
+          const cKey = String(e.courseId || e.courseTitle || '');
+          const mapKey = `${clsKey}__${cKey}`;
+          seqCounters[mapKey] = (seqCounters[mapKey] || 0) + 1;
+          slotSeqMap[`${dName}__${Number(e.period)}`] = { seq: seqCounters[mapKey], mapKey };
+        });
+      });
+
       pillsEl.innerHTML = WEEKDAYS_ALL.map((d, idx) => {
         const active = idx === state.homeActiveDayIdx;
         const isToday = idx === todayIdx;
@@ -1875,7 +1894,21 @@
                 <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">${p.period}. Ders • ${p.startStr}–${p.endStr}</div>
               </div>
             </div>
-            ${isNow ? '<span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">● Şu An</span>' : '<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400/70 shrink-0"></i>'}
+            ${(() => {
+              const info = slotSeqMap[`${dayName}__${p.period}`];
+              let seqTag = '';
+              if (info) {
+                const stats = getScheduleCourseHourStats(ent);
+                const totalHrs = stats.target > 0 ? Math.max(stats.target, seqCounters[info.mapKey] || 0) : (seqCounters[info.mapKey] || 0);
+                if (totalHrs > 0) {
+                  seqTag = isNow
+                    ? `<span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0">${info.seq}/${totalHrs} • ● Şu An</span>`
+                    : `<span class="px-1.5 py-0.5 rounded-md bg-slate-200/75 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold tabular-nums shrink-0">${info.seq}/${totalHrs}</span>`;
+                }
+              }
+              if (isNow) return seqTag || '<span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">● Şu An</span>';
+              return `<div class="flex items-center gap-1.5 shrink-0">${seqTag}<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400/70 shrink-0"></i></div>`;
+            })()}
           </button>`;
         }).join('');
 
@@ -2775,26 +2808,39 @@
     function renderHomeAndFavorites() {
       const grades = Object.keys(SEED_DATA.catalog);
       const homeGradeGrid = document.getElementById('homeGradeGrid');
+      const activeHomeGrade = (state.homeSelectedGrade && SEED_DATA.catalog[state.homeSelectedGrade]) ? state.homeSelectedGrade : '';
       homeGradeGrid.innerHTML = grades.map(g => {
         const num = g.match(/\d+/)?.[0] || g;
-        const active = g === state.selectedGrade;
+        const active = g === activeHomeGrade;
         return `<button type="button" data-home-grade="${g}" class="home-grade-btn py-2.5 px-2 rounded-xl border text-center transition ${
           active ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/70 hover:border-brand-500'
         }"><div class="text-xs sm:text-sm font-bold">${num}. Sınıf</div></button>`;
       }).join('');
       homeGradeGrid.querySelectorAll('.home-grade-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          state.homeSelectedGrade = btn.dataset.homeGrade;
           state.selectedGrade = btn.dataset.homeGrade;
           savePersisted();
           renderHomeAndFavorites();
           renderPlansPicker();
+          bindCoursePickButtons();
+          refreshIcons();
         });
       });
 
-      const gradeCourses = SEED_DATA.catalog[state.selectedGrade] || [];
+      const homeCoursesWrap = document.getElementById('homeCoursesWrap');
+      const homeCoursesGrid = document.getElementById('homeCoursesGrid');
+      if (!activeHomeGrade) {
+        if (homeCoursesWrap) homeCoursesWrap.classList.add('hidden');
+        if (homeCoursesGrid) homeCoursesGrid.innerHTML = '';
+        return;
+      }
+      if (homeCoursesWrap) homeCoursesWrap.classList.remove('hidden');
+
+      const gradeCourses = SEED_DATA.catalog[activeHomeGrade] || [];
       const zorunluList = sortCoursesByTitle(gradeCourses.filter(c => (c.type || 'zorunlu') !== 'secmeli'));
       const secmeliList = sortCoursesByTitle(gradeCourses.filter(c => c.type === 'secmeli'));
-      document.getElementById('homeCoursesTitle').textContent = `${state.selectedGrade} Dersleri`;
+      document.getElementById('homeCoursesTitle').textContent = `${activeHomeGrade} Dersleri`;
       document.getElementById('homeCoursesCount').textContent = `${zorunluList.length} zorunlu • ${secmeliList.length} seçmeli`;
       const renderCourseCard = c => {
         const hasReal = Boolean(c.sampleKey || state.customPlans[c.id]);
@@ -2809,7 +2855,7 @@
           ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0"></i>Plan Yüklü</span>`
           : `<span class="text-[11px] text-slate-400 dark:text-slate-500">Plan Yüklü Değil</span>`;
         return `<div class="p-3 rounded-xl border ${cardCls} flex items-center justify-between gap-2 transition">
-          <button type="button" data-course-id="${c.id}" data-course-grade="${state.selectedGrade}" class="course-pick-btn flex-1 min-w-0 text-left">
+          <button type="button" data-course-id="${c.id}" data-course-grade="${activeHomeGrade}" class="course-pick-btn flex-1 min-w-0 text-left">
             <div class="text-xs font-bold truncate ${hasReal ? 'text-emerald-950 dark:text-emerald-100' : ''}">${escapeHtml(c.title)}</div>
             <div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 mt-0.5">
               ${subParts.length ? `<span class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(subParts.join(' • '))} •</span>` : ''}
@@ -2821,7 +2867,6 @@
           </button>
         </div>`;
       };
-      const homeCoursesGrid = document.getElementById('homeCoursesGrid');
       homeCoursesGrid.innerHTML = `
         <div class="space-y-2">
           <div class="flex items-center justify-between">
@@ -3726,7 +3771,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.28\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.30\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -3813,7 +3858,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.28',
+        version: 'v2.30',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
