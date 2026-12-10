@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.19 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.28 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -218,7 +218,7 @@
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950 border-b border-slate-300/80 dark:border-slate-800" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-950 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.19</span>
+      <span>v2.28</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -238,7 +238,7 @@
   </header>
 
   <!-- Ana İçerik -->
-  <main class="max-w-7xl w-full mx-auto flex-1 px-2.5 sm:px-6 py-5">
+  <main id="mainContent" class="max-w-7xl w-full mx-auto flex-1 px-2.5 sm:px-6 py-5 relative overflow-x-hidden">
 
     <!-- SEKME 1: ANA SAYFA -->
     <section id="tabHome" class="tab-panel space-y-4 anim-fade">
@@ -495,7 +495,22 @@
           <button id="clearDayBtn" type="button" class="text-[11px] font-semibold text-rose-600 hover:underline">Günü Temizle</button>
         </div>
         <div id="schedDayTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-        <div id="schedDaySlots" class="space-y-2"></div>
+        <div id="schedDaySlots" class="day-carousel no-scrollbar"></div>
+      </div>
+
+      <div id="schedWeeklyCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-300/80 dark:border-slate-800 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-100 flex items-center gap-1.5">
+              <i data-lucide="calendar-days" class="w-4 h-4"></i>
+              Haftalık Program Görünümü
+            </h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Tüm haftayı tek tabloda görün; boş veya dolu hücreye dokunup seçili kalıbı atayın.</p>
+          </div>
+          <span id="schedWeeklyPresetBadge" class="hidden px-2.5 py-1 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-100 text-[11px] font-semibold"></span>
+        </div>
+        <div id="schedWeeklyTableWrap"></div>
+        <div id="schedWeeklySummaryBar" class="hidden pt-2 border-t border-slate-200/70 dark:border-slate-800/80 flex flex-wrap items-center gap-1.5"></div>
       </div>
     </section>
 
@@ -624,7 +639,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.19
+        S-Plan • v2.28
       </div>
     </section>
   </main>
@@ -1234,7 +1249,7 @@
 
   <script>
     /*!
-     * S-Plan v2.19 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.28 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -1617,6 +1632,164 @@
       });
     }
 
+    (function initGlobalTabSwipe() {
+      const mainEl = document.getElementById('mainContent');
+      if (!mainEl) return;
+      const TAB_ORDER = ['home', 'plans', 'schedule', 'settings'];
+      const TAB_MAP = { home: 'tabHome', plans: 'tabPlans', schedule: 'tabSchedule', settings: 'tabSettings' };
+
+      let startX = 0, startY = 0, startTime = 0, lastDx = 0;
+      let locked = null; // 'h' | 'v' | null
+      let curPanel = null, adjPanel = null, adjTab = null, dir = 0, width = 0;
+      let isAnimating = false;
+
+      function hasOpenModal() {
+        return Array.from(document.querySelectorAll('.fixed.inset-0')).some(el => !el.classList.contains('hidden'));
+      }
+
+      function isInsideHorizontalScroller(target) {
+        let el = target;
+        while (el && el !== mainEl && el !== document.body) {
+          const tag = el.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.hasAttribute('data-no-tab-swipe')) {
+            return true;
+          }
+          if (el.classList && (el.classList.contains('day-carousel') || el.classList.contains('week-carousel') || el.classList.contains('sched-weekly-scroller'))) {
+            return true;
+          }
+          const st = window.getComputedStyle(el);
+          if ((st.overflowX === 'auto' || st.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 2) {
+            return true;
+          }
+          el = el.parentElement;
+        }
+        return false;
+      }
+
+      function clearPanelStyles(el) {
+        if (!el) return;
+        el.style.transform = '';
+        el.style.transition = '';
+        el.style.position = '';
+        el.style.top = '';
+        el.style.left = '';
+        el.style.right = '';
+        el.style.zIndex = '';
+        el.style.pointerEvents = '';
+        el.style.willChange = '';
+      }
+
+      mainEl.addEventListener('touchstart', (e) => {
+        if (isAnimating || e.touches.length !== 1 || hasOpenModal() || isInsideHorizontalScroller(e.target)) {
+          locked = 'v';
+          return;
+        }
+        const t = e.touches[0];
+        startX = t.clientX;
+        startY = t.clientY;
+        startTime = Date.now();
+        lastDx = 0;
+        locked = null;
+        curPanel = null;
+        adjPanel = null;
+        adjTab = null;
+        dir = 0;
+      }, { passive: true });
+
+      mainEl.addEventListener('touchmove', (e) => {
+        if (isAnimating || locked === 'v' || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+
+        if (locked === null) {
+          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+          if (Math.abs(dy) >= Math.abs(dx) * 0.9) {
+            locked = 'v';
+            return;
+          }
+          if (Math.abs(dx) > Math.abs(dy) * 1.25) {
+            const curIdx = TAB_ORDER.indexOf(state.activeTab);
+            dir = dx < 0 ? 1 : -1;
+            const nextIdx = curIdx + dir;
+            if (nextIdx < 0 || nextIdx >= TAB_ORDER.length) {
+              locked = 'v';
+              return;
+            }
+            adjTab = TAB_ORDER[nextIdx];
+            curPanel = document.getElementById(TAB_MAP[state.activeTab]);
+            adjPanel = document.getElementById(TAB_MAP[adjTab]);
+            if (!curPanel || !adjPanel) { locked = 'v'; return; }
+
+            if (adjTab === 'schedule' && typeof renderScheduleEditor === 'function') {
+              renderScheduleEditor();
+            }
+            locked = 'h';
+            width = mainEl.clientWidth || window.innerWidth;
+            const mStyle = window.getComputedStyle(mainEl);
+            curPanel.style.willChange = 'transform';
+            adjPanel.classList.remove('hidden', 'anim-fade');
+            adjPanel.style.position = 'absolute';
+            adjPanel.style.top = mStyle.paddingTop;
+            adjPanel.style.left = mStyle.paddingLeft;
+            adjPanel.style.right = mStyle.paddingRight;
+            adjPanel.style.zIndex = '20';
+            adjPanel.style.pointerEvents = 'none';
+            adjPanel.style.willChange = 'transform';
+          } else {
+            return;
+          }
+        }
+
+        if (locked === 'h') {
+          e.preventDefault();
+          lastDx = dx;
+          curPanel.style.transform = `translate3d(${dx}px, 0, 0)`;
+          adjPanel.style.transform = `translate3d(${dx + dir * width}px, 0, 0)`;
+        }
+      }, { passive: false });
+
+      function finishDrag() {
+        if (locked !== 'h' || !curPanel || !adjPanel) {
+          locked = null;
+          return;
+        }
+        isAnimating = true;
+        const elapsed = Date.now() - startTime;
+        const commit = Math.abs(lastDx) > width * 0.24 || (Math.abs(lastDx) > 45 && elapsed < 260);
+        const easing = 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)';
+        curPanel.style.transition = easing;
+        adjPanel.style.transition = easing;
+
+        if (commit) {
+          curPanel.style.transform = `translate3d(${-dir * width}px, 0, 0)`;
+          adjPanel.style.transform = 'translate3d(0px, 0, 0)';
+        } else {
+          curPanel.style.transform = 'translate3d(0px, 0, 0)';
+          adjPanel.style.transform = `translate3d(${dir * width}px, 0, 0)`;
+        }
+
+        const doneCur = curPanel, doneAdj = adjPanel, targetTab = adjTab;
+        setTimeout(() => {
+          clearPanelStyles(doneCur);
+          clearPanelStyles(doneAdj);
+          if (commit) {
+            state.activeTab = targetTab;
+            applyTab();
+            if (targetTab === 'schedule') renderScheduleEditor();
+            savePersisted();
+          } else {
+            doneAdj.classList.add('hidden');
+          }
+          locked = null;
+          isAnimating = false;
+        }, 250);
+      }
+
+      mainEl.addEventListener('touchend', finishDrag, { passive: true });
+      mainEl.addEventListener('touchcancel', finishDrag, { passive: true });
+    })();
+
     // Ders Programı Saat Hesaplama
     function parseTimeToMin(str) {
       const [h, m] = (str || '08:30').split(':').map(Number);
@@ -1683,37 +1856,43 @@
           const ent = entries.find(e => Number(e.period) === p.period);
           const isNow = isToday && nowMin >= p.startMin && nowMin < p.endMin;
           if (!ent || !ent.courseTitle) {
-            return `<div class="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg text-[11px] text-slate-400/80">
-              <span class="tabular-nums">${p.period}. Ders • ${p.startStr}–${p.endStr}</span>
-              <span class="italic text-[10px]">Boş</span>
+            return `<div class="flex items-center justify-between gap-2 px-3 py-1.5 text-[11px] text-slate-400/80 dark:text-slate-500">
+              <span>${p.period}. Ders • ${p.startStr}–${p.endStr}</span>
+              <span class="italic">Boş</span>
             </div>`;
           }
-          return `<button type="button" data-course-id="${escapeHtml(ent.courseId || '')}" data-course-grade="${escapeHtml(ent.grade || '3. Sınıf')}" class="course-pick-btn w-full text-left flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg transition ${
-            isNow ? 'bg-emerald-500/15 ring-1 ring-emerald-400/70' : 'bg-slate-100/70 dark:bg-slate-800/50 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+          return `<button type="button" data-course-id="${escapeHtml(ent.courseId || '')}" data-course-grade="${escapeHtml(ent.grade || '3. Sınıf')}" class="course-pick-btn w-full text-left flex items-center justify-between gap-2.5 px-3 py-2 transition ${
+            isNow ? 'bg-emerald-500/10 dark:bg-emerald-500/15' : 'hover:bg-slate-100/70 dark:hover:bg-slate-800/50 active:bg-slate-200/60 dark:active:bg-slate-800/80'
           }">
-            <div class="min-w-0 flex items-center gap-2">
-              <span class="px-1.5 py-0.5 rounded-md bg-brand-600 text-white text-[10px] font-bold shrink-0">${escapeHtml(ent.className || ent.grade || '')}</span>
-              <span class="text-xs font-semibold truncate">${escapeHtml(ent.courseTitle)}</span>
+            <div class="min-w-0 flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg text-[13px] leading-none font-bold whitespace-nowrap shrink-0 ${
+                isNow
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-brand-600 text-white'
+              }">${escapeHtml(ent.className || ent.grade || '')}</span>
+              <div class="min-w-0">
+                <div class="text-[13px] font-semibold leading-tight truncate ${isNow ? 'text-emerald-700 dark:text-emerald-300' : ''}">${escapeHtml(ent.courseTitle)}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">${p.period}. Ders • ${p.startStr}–${p.endStr}</div>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">${p.period}. ${p.startStr}–${p.endStr}</span>
-              ${isNow ? '<span class="text-[10px] font-bold text-emerald-500">● Şu An</span>' : '<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i>'}
-            </div>
+            ${isNow ? '<span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">● Şu An</span>' : '<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400/70 shrink-0"></i>'}
           </button>`;
         }).join('');
 
-        return `<div data-hday-slide="${idx}" class="day-slide rounded-xl p-2.5 space-y-1 border ${
+        return `<div data-hday-slide="${idx}" class="day-slide rounded-2xl overflow-hidden border ${
           isToday
-            ? 'bg-emerald-50/30 dark:bg-emerald-950/15 border-emerald-400 dark:border-emerald-600 ring-1 ring-emerald-400/40'
-            : 'bg-slate-50/50 dark:bg-slate-950/40 border-slate-300/80 dark:border-slate-800'
+            ? 'bg-white/80 dark:bg-slate-900/60 border-emerald-500/40 dark:border-emerald-500/35'
+            : 'bg-white/60 dark:bg-slate-900/40 border-slate-200/80 dark:border-slate-800'
         }">
-          <div class="flex items-center justify-between gap-2 px-1">
-            <span class="text-xs font-extrabold ${isToday ? 'text-emerald-700 dark:text-emerald-300' : 'text-brand-700 dark:text-brand-100'}">${dayName}</span>
+          <div class="flex items-center justify-between gap-2 px-3 py-2 border-b ${
+            isToday ? 'border-emerald-500/20 bg-emerald-500/5' : 'border-slate-200/70 dark:border-slate-800/80'
+          }">
+            <span class="text-xs font-bold ${isToday ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-700 dark:text-slate-200'}">${dayName}</span>
             ${isToday
-              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">● BUGÜNÜN PROGRAMI</span>'
-              : `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-[10px] font-bold">Bugün değil (${WEEKDAYS_ALL[todayIdx]})</span>`}
+              ? '<span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">● Bugün</span>'
+              : `<span class="text-[10px] font-medium text-slate-400 dark:text-slate-500">Bugün: ${WEEKDAYS_ALL[todayIdx]}</span>`}
           </div>
-          <div class="space-y-1.5">${rowsHtml}</div>
+          <div class="divide-y divide-slate-200/70 dark:divide-slate-800/70">${rowsHtml}</div>
         </div>`;
       }).join('');
 
@@ -1820,6 +1999,243 @@
       }
     }
 
+    function getScheduleCourseHourStats(item) {
+      if (!item) return { placed: 0, target: 0 };
+      const clsKey = String(item.className || item.grade || '').trim();
+      const cid = String(item.courseId || '');
+      const ctitle = String(item.courseTitle || '');
+      let placed = 0;
+      WEEKDAYS_ALL.forEach(d => {
+        (state.scheduleEntries[d] || []).forEach(e => {
+          if (!e || !e.courseTitle) return;
+          const eCls = String(e.className || e.grade || '').trim();
+          const sameCourse = cid ? (String(e.courseId || '') === cid) : (String(e.courseTitle || '') === ctitle);
+          if (sameCourse && eCls === clsKey) placed++;
+        });
+      });
+
+      let target = 0;
+      if (cid) {
+        if (state.customPlans && state.customPlans[cid] && Number(state.customPlans[cid].hours) > 0) {
+          target = Number(state.customPlans[cid].hours);
+        } else {
+          Object.values(SEED_DATA.catalog || {}).some(list => {
+            const found = (list || []).find(c => c.id === cid);
+            if (found && Number(found.hours) > 0) { target = Number(found.hours); return true; }
+            return false;
+          });
+        }
+      }
+      return { placed, target };
+    }
+
+    function renderHourStatusBadge(stats, compact = false, onBrandBg = false) {
+      const { placed, target } = stats || { placed: 0, target: 0 };
+      if (!target) {
+        return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${
+          onBrandBg ? 'bg-white/20 text-white' : 'bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300'
+        }">${placed} sa</span>`;
+      }
+      const isDone = placed === target;
+      const isOver = placed > target;
+      const label = compact
+        ? `${placed}/${target}${isDone ? ' ✓' : (isOver ? ' !' : '')}`
+        : `${placed}/${target} sa${isDone ? ' ✓' : (isOver ? ' Fazla!' : ' Eksik')}`;
+
+      if (onBrandBg) {
+        const cls = isDone
+          ? 'bg-emerald-400/25 text-emerald-100 border border-emerald-300/40'
+          : (isOver ? 'bg-rose-500/35 text-rose-100 border border-rose-300/50' : 'bg-amber-400/25 text-amber-100 border border-amber-300/40');
+        return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${cls}">${label}</span>`;
+      }
+      const cls = isDone
+        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+        : (isOver
+          ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
+          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30');
+      return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${cls}">${label}</span>`;
+    }
+
+    function renderScheduleWeeklyTable(daysForGroup, periods, activePreset) {
+      const wrap = document.getElementById('schedWeeklyTableWrap');
+      const badge = document.getElementById('schedWeeklyPresetBadge');
+      if (!wrap) return;
+      const prevScroller = wrap.querySelector('.sched-weekly-scroller');
+      const savedScrollLeft = prevScroller ? prevScroller.scrollLeft : (Number(wrap.dataset.scrollLeft) || 0);
+
+      if (badge) {
+        if (activePreset) {
+          const pStats = getScheduleCourseHourStats(activePreset);
+          badge.classList.remove('hidden');
+          badge.innerHTML = `<span class="inline-flex items-center gap-1.5 flex-wrap"><span>Seçili: ${escapeHtml(activePreset.className || activePreset.grade)} • ${escapeHtml(activePreset.courseTitle)}</span>${renderHourStatusBadge(pStats, false, false)}</span>`;
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      const todayIdx = getTodayDayIndex();
+      const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+      const minWidthCls = daysForGroup.length > 2 ? 'min-w-[540px]' : 'min-w-full';
+
+      const headHtml = daysForGroup.map(d => {
+        const dIdx = WEEKDAYS_ALL.indexOf(d);
+        const isToday = dIdx === todayIdx;
+        const isSelected = d === state.schedEditDay;
+        return `<th scope="col" class="border-b border-slate-200/80 dark:border-slate-800 p-0 ${
+          isSelected
+            ? 'bg-brand-50/90 dark:bg-brand-900/30 text-brand-700 dark:text-brand-100'
+            : isToday
+              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+              : 'bg-slate-50/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300'
+        }">
+          <button type="button" data-whead-day="${d}" class="w-full px-2 py-2 text-left text-[11px] font-bold flex items-center gap-1 hover:opacity-80 transition">
+            ${isToday ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>' : ''}
+            <span>${d}</span>
+          </button>
+        </th>`;
+      }).join('');
+
+      const rowsHtml = periods.map(p => {
+        const cellsHtml = daysForGroup.map(d => {
+          const dIdx = WEEKDAYS_ALL.indexOf(d);
+          const isToday = dIdx === todayIdx;
+          const isSelected = d === state.schedEditDay;
+          const ent = (state.scheduleEntries[d] || []).find(e => Number(e.period) === p.period);
+          const filled = ent && ent.courseTitle;
+          const isNow = isToday && nowMin >= p.startMin && nowMin < p.endMin;
+
+          const colBg = isSelected ? 'bg-brand-50/25 dark:bg-brand-900/10' : (isToday ? 'bg-emerald-500/[0.03]' : '');
+
+          if (!filled) {
+            return `<td class="p-1 border-b border-slate-200/60 dark:border-slate-800/60 ${colBg}">
+              <button type="button" data-wassign-day="${d}" data-wassign-period="${p.period}" class="w-full h-11 rounded-xl border border-dashed border-slate-200/80 dark:border-slate-800 hover:border-brand-500 hover:bg-brand-50/40 dark:hover:bg-brand-900/20 text-slate-300 dark:text-slate-700 hover:text-brand-600 dark:hover:text-brand-100 text-xs font-semibold transition flex items-center justify-center" title="${d} ${p.period}. ders ata">+</button>
+            </td>`;
+          }
+
+          return `<td class="p-1 border-b border-slate-200/60 dark:border-slate-800/60 align-top ${colBg}">
+            <div class="relative group rounded-xl p-1.5 transition ${
+              isNow
+                ? 'bg-emerald-500/15 ring-1 ring-emerald-500/50'
+                : 'bg-slate-50/90 dark:bg-slate-800/60 hover:bg-brand-50/60 dark:hover:bg-brand-900/25 border border-slate-200/70 dark:border-slate-700/70'
+            }">
+              <button type="button" data-wassign-day="${d}" data-wassign-period="${p.period}" class="w-full text-left flex flex-col gap-1 pr-4">
+                <div class="flex items-center gap-1 flex-wrap">
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] leading-none font-bold whitespace-nowrap ${
+                    isNow ? 'bg-emerald-600 text-white' : 'bg-brand-600 text-white'
+                  }">${escapeHtml(ent.className || ent.grade || '')}</span>
+                  ${renderHourStatusBadge(getScheduleCourseHourStats(ent), true, false)}
+                  ${isNow ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>' : ''}
+                </div>
+                <span class="text-[11px] font-semibold leading-snug line-clamp-2 text-slate-800 dark:text-slate-100">${escapeHtml(ent.courseTitle)}</span>
+              </button>
+              <button type="button" data-wclear-day="${d}" data-wclear-period="${p.period}" class="absolute top-1 right-1 w-4 h-4 rounded-md text-[11px] leading-none text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center" title="Boşalt">×</button>
+            </div>
+          </td>`;
+        }).join('');
+
+        return `<tr>
+          <th scope="row" class="sticky left-0 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-r border-slate-200/70 dark:border-slate-800/80 px-2 py-2 text-left align-middle w-[68px]">
+            <div class="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-tight">${p.period}. Ders</div>
+            <div class="text-[10px] text-slate-400 dark:text-slate-500 leading-tight mt-0.5">${p.startStr}</div>
+          </th>
+          ${cellsHtml}
+        </tr>`;
+      }).join('');
+
+      wrap.innerHTML = `<div class="sched-weekly-scroller rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto no-scrollbar">
+        <table class="w-full border-collapse table-fixed ${minWidthCls}">
+          <thead>
+            <tr>
+              <th scope="col" class="sticky left-0 z-20 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-r border-slate-200/80 dark:border-slate-800 px-2 py-2 text-left text-[10px] font-bold uppercase tracking-wider text-slate-400 w-[68px]">Saat</th>
+              ${headHtml}
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>`;
+      const newScroller = wrap.querySelector('.sched-weekly-scroller');
+      if (newScroller) {
+        if (savedScrollLeft > 0) {
+          newScroller.scrollLeft = savedScrollLeft;
+          requestAnimationFrame(() => { newScroller.scrollLeft = savedScrollLeft; });
+        }
+        newScroller.addEventListener('scroll', () => {
+          wrap.dataset.scrollLeft = String(newScroller.scrollLeft);
+        }, { passive: true });
+      }
+
+      wrap.querySelectorAll('[data-whead-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.schedEditDay = btn.dataset.wheadDay;
+          renderScheduleEditor();
+        });
+      });
+
+      wrap.querySelectorAll('[data-wassign-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const preset = state.schedulePresets[state.activePresetIdx];
+          if (!preset) { showToast('Önce yukarıdan bir ders kalıbı ekleyin'); return; }
+          const day = btn.dataset.wassignDay;
+          const per = Number(btn.dataset.wassignPeriod);
+          const existing = (state.scheduleEntries[day] || []).find(x => Number(x.period) === per);
+          const applyAssign = () => {
+            if (!state.scheduleEntries[day]) state.scheduleEntries[day] = [];
+            state.scheduleEntries[day] = state.scheduleEntries[day].filter(x => Number(x.period) !== per);
+            state.scheduleEntries[day].push({ period: per, ...preset });
+            state.schedEditDay = day;
+            savePersisted(); renderScheduleEditor(); renderHomeAndFavorites(); renderHomeScheduleCarousel(); bindCoursePickButtons(); refreshIcons();
+          };
+          if (existing && existing.courseTitle) {
+            const oldLbl = `${existing.className || existing.grade} • ${existing.courseTitle}`;
+            const newLbl = `${preset.className || preset.grade} • ${preset.courseTitle}`;
+            askConfirm(`${day} ${per}. derste "${oldLbl}" dersi var. "${newLbl}" ile değiştirilsin mi?`, applyAssign);
+          } else {
+            applyAssign();
+          }
+        });
+      });
+
+      const summaryBar = document.getElementById('schedWeeklySummaryBar');
+      if (summaryBar) {
+        const seenMap = new Map();
+        WEEKDAYS_ALL.forEach(d => {
+          (state.scheduleEntries[d] || []).forEach(e => {
+            if (!e || !e.courseTitle) return;
+            const k = `${String(e.className || e.grade || '').trim()}__${e.courseId || e.courseTitle}`;
+            if (!seenMap.has(k)) seenMap.set(k, e);
+          });
+        });
+        if (seenMap.size > 0) {
+          summaryBar.classList.remove('hidden');
+          summaryBar.innerHTML = `<span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mr-1">Haftalık Saat:</span>` +
+            Array.from(seenMap.values()).map(item => {
+              const st = getScheduleCourseHourStats(item);
+              return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 text-[11px]">
+                <span class="font-bold text-slate-700 dark:text-slate-200">${escapeHtml(item.className || item.grade)}</span>
+                <span class="text-slate-500 dark:text-slate-400 truncate max-w-[110px]">${escapeHtml(item.courseTitle)}</span>
+                ${renderHourStatusBadge(st, true, false)}
+              </span>`;
+            }).join('');
+        } else {
+          summaryBar.classList.add('hidden');
+          summaryBar.innerHTML = '';
+        }
+      }
+
+      wrap.querySelectorAll('[data-wclear-day]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const day = btn.dataset.wclearDay;
+          const per = Number(btn.dataset.wclearPeriod);
+          askConfirm(`${day} günü ${per}. ders saatindeki dersi kaldırmak istediğinize emin misiniz?`, () => {
+            state.scheduleEntries[day] = (state.scheduleEntries[day] || []).filter(x => Number(x.period) !== per);
+            savePersisted(); renderScheduleEditor(); renderHomeAndFavorites(); renderHomeScheduleCarousel(); bindCoursePickButtons(); refreshIcons();
+            showToast(`${day} ${per}. ders saati temizlendi`);
+          });
+        });
+      });
+    }
+
     function renderScheduleEditor() {
           document.querySelectorAll('.sched-group-btn').forEach(btn => {
         const active = btn.dataset.schedGroup === state.schedGroup;
@@ -1866,6 +2282,7 @@
           <button type="button" data-pick-preset="${idx}" class="px-3 py-1.5 text-xs font-bold flex items-center gap-1.5">
             <span>${escapeHtml(pr.className || pr.grade)}</span>
             <span class="opacity-80 font-medium">• ${escapeHtml(pr.courseTitle)}</span>
+            ${renderHourStatusBadge(getScheduleCourseHourStats(pr), true, active)}
           </button>
           <button type="button" data-del-preset="${idx}" class="px-2 py-1.5 text-xs opacity-70 hover:opacity-100 border-l ${active ? 'border-white/20' : 'border-slate-200 dark:border-slate-700'}" title="Kalıbı Sil">×</button>
         </div>`;
@@ -1898,36 +2315,93 @@
           active ? 'bg-brand-600 text-white border-brand-600' : 'bg-slate-100/90 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
         }">${d}</button>`;
       }).join('');
-      dayTabs.querySelectorAll('.sched-day-btn').forEach(btn => {
-        btn.addEventListener('click', () => { state.schedEditDay = btn.dataset.schedDay; renderScheduleEditor(); });
-      });
 
       const periods = computePeriodsForGroup(state.schedGroup);
-      const entries = state.scheduleEntries[state.schedEditDay] || [];
       const activePreset = state.schedulePresets[state.activePresetIdx];
+      const slotsEl = document.getElementById('schedDaySlots');
 
-      document.getElementById('schedDaySlots').innerHTML = periods.map(p => {
-        const ent = entries.find(e => Number(e.period) === p.period);
-        const filled = ent && ent.courseTitle;
-        return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${
-          filled ? 'border-brand-100 dark:border-brand-700 bg-brand-50/60 dark:bg-brand-900/20' : 'border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500'
-        }">
-          <button type="button" data-assign-period="${p.period}" class="assign-slot-btn flex-1 min-w-0 text-left flex items-center gap-2.5">
-            <span class="px-2 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-[11px] font-bold shrink-0">${p.period}. Ders<br><span class="font-normal text-[10px] opacity-75">${p.startStr}–${p.endStr}</span></span>
-            ${filled
-              ? `<div class="min-w-0"><div class="text-xs font-extrabold text-brand-700 dark:text-brand-100">${escapeHtml(ent.className || ent.grade)}</div><div class="text-xs font-semibold truncate">${escapeHtml(ent.courseTitle)}</div></div>`
-              : `<div class="text-xs text-slate-400 truncate">${activePreset ? `Dokun ve ata: <strong>${escapeHtml(activePreset.className)} • ${escapeHtml(activePreset.courseTitle)}</strong>` : 'Önce yukarıdan kalıp ekleyin'}</div>`}
-          </button>
-          ${filled ? `<button type="button" data-clear-period="${p.period}" class="clear-slot-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 shrink-0" title="Boşalt">×</button>` : ''}
-        </div>`;
+      slotsEl.innerHTML = daysForGroup.map(dayName => {
+        const dayEntries = state.scheduleEntries[dayName] || [];
+        const dayRowsHtml = periods.map(p => {
+          const ent = dayEntries.find(e => Number(e.period) === p.period);
+          const filled = ent && ent.courseTitle;
+          return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${
+            filled ? 'border-brand-100 dark:border-brand-700 bg-brand-50/60 dark:bg-brand-900/20' : 'border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500'
+          }">
+            <button type="button" data-assign-day="${dayName}" data-assign-period="${p.period}" class="assign-slot-btn flex-1 min-w-0 text-left flex items-center gap-2.5">
+              <span class="px-2 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-[11px] font-bold shrink-0">${p.period}. Ders<br><span class="font-normal text-[10px] opacity-75">${p.startStr}–${p.endStr}</span></span>
+              ${filled
+                ? `<div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-xs font-extrabold text-brand-700 dark:text-brand-100">${escapeHtml(ent.className || ent.grade)}</span>${renderHourStatusBadge(getScheduleCourseHourStats(ent), false, false)}</div><div class="text-xs font-semibold truncate">${escapeHtml(ent.courseTitle)}</div></div>`
+                : `<div class="text-xs text-slate-400 truncate flex items-center gap-1.5">${activePreset ? `<span>Dokun ve ata: <strong>${escapeHtml(activePreset.className)} • ${escapeHtml(activePreset.courseTitle)}</strong></span>${renderHourStatusBadge(getScheduleCourseHourStats(activePreset), true, false)}` : 'Önce yukarıdan kalıp ekleyin'}</div>`}
+            </button>
+            ${filled ? `<button type="button" data-clear-day="${dayName}" data-clear-period="${p.period}" class="clear-slot-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 shrink-0" title="Boşalt">×</button>` : ''}
+          </div>`;
+        }).join('');
+        return `<div data-sday-slide="${dayName}" class="day-slide space-y-2">${dayRowsHtml}</div>`;
       }).join('');
+
+      const syncSchedDayPills = (targetDay) => {
+        dayTabs.querySelectorAll('.sched-day-btn').forEach(b => {
+          const act = b.dataset.schedDay === targetDay;
+          b.className = 'sched-day-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition ' +
+            (act ? 'bg-brand-600 text-white border-brand-600' : 'bg-slate-100/90 dark:bg-slate-800 border-slate-200 dark:border-slate-700');
+        });
+        const activeBtn = dayTabs.querySelector(`[data-sched-day="${targetDay}"]`);
+        if (activeBtn) {
+          const left = activeBtn.offsetLeft - (dayTabs.clientWidth - activeBtn.offsetWidth) / 2;
+          dayTabs.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+        }
+      };
+
+      const initSchedSlide = slotsEl.querySelector(`[data-sday-slide="${state.schedEditDay}"]`);
+      if (initSchedSlide) {
+        const left = initSchedSlide.offsetLeft - (slotsEl.clientWidth - initSchedSlide.offsetWidth) / 2;
+        slotsEl.scrollLeft = Math.max(0, left);
+      }
+
+      if (!slotsEl.dataset.swipeBound) {
+        slotsEl.dataset.swipeBound = '1';
+        let schedDayTimer = null;
+        slotsEl.addEventListener('scroll', () => {
+          clearTimeout(schedDayTimer);
+          schedDayTimer = setTimeout(() => {
+            const rect = slotsEl.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            let best = state.schedEditDay;
+            let dist = Infinity;
+            slotsEl.querySelectorAll('.day-slide').forEach(s => {
+              const r = s.getBoundingClientRect();
+              const d = Math.abs((r.left + r.width / 2) - cx);
+              if (d < dist) { dist = d; best = s.dataset.sdaySlide; }
+            });
+            if (best && best !== state.schedEditDay) {
+              state.schedEditDay = best;
+              syncSchedDayPills(best);
+            }
+          }, 70);
+        }, { passive: true });
+      }
+
+      dayTabs.querySelectorAll('.sched-day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = btn.dataset.schedDay;
+          state.schedEditDay = d;
+          syncSchedDayPills(d);
+          const slide = slotsEl.querySelector(`[data-sday-slide="${d}"]`);
+          if (slide) {
+            const left = slide.offsetLeft - (slotsEl.clientWidth - slide.offsetWidth) / 2;
+            slotsEl.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+          }
+        });
+      });
 
       document.querySelectorAll('.assign-slot-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const preset = state.schedulePresets[state.activePresetIdx];
           if (!preset) { showToast('Önce yukarıdan bir ders kalıbı ekleyin'); return; }
           const per = Number(btn.dataset.assignPeriod);
-          const day = state.schedEditDay;
+          const day = btn.dataset.assignDay || state.schedEditDay;
+          state.schedEditDay = day;
           const existing = (state.scheduleEntries[day] || []).find(x => Number(x.period) === per);
           const applyAssign = () => {
             if (!state.scheduleEntries[day]) state.scheduleEntries[day] = [];
@@ -1948,7 +2422,8 @@
       document.querySelectorAll('.clear-slot-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const per = Number(btn.dataset.clearPeriod);
-          const day = state.schedEditDay;
+          const day = btn.dataset.clearDay || state.schedEditDay;
+          state.schedEditDay = day;
           askConfirm(`${day} günü ${per}. ders saatindeki dersi kaldırmak istediğinize emin misiniz?`, () => {
             state.scheduleEntries[day] = (state.scheduleEntries[day] || []).filter(x => Number(x.period) !== per);
             savePersisted(); renderScheduleEditor(); renderHomeAndFavorites(); renderHomeScheduleCarousel(); bindCoursePickButtons(); refreshIcons();
@@ -1956,6 +2431,8 @@
           });
         });
       });
+
+      renderScheduleWeeklyTable(daysForGroup, periods, activePreset);
 
       refreshIcons();
     }
@@ -3191,6 +3668,7 @@
       renderScheduleEditor();
     });
 
+
     document.getElementById('homeJumpCurrentBtn').addEventListener('click', () => {
       const { courseObj } = getHomeHeroTarget();
       if (courseObj) {
@@ -3248,7 +3726,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.19\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.28\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -3335,7 +3813,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.19',
+        version: 'v2.28',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
