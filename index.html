@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.16 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.17 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -218,7 +218,7 @@
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950 border-b border-slate-300/80 dark:border-slate-800" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-950 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.16</span>
+      <span>v2.17</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -624,7 +624,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.16
+        S-Plan • v2.17
       </div>
     </section>
   </main>
@@ -1234,7 +1234,7 @@
 
   <script>
     /*!
-     * S-Plan v2.16 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.17 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -2090,7 +2090,7 @@
       let targetPeriod = periods.find(p => nowMin >= p.startMin && nowMin < p.endMin);
       let isNow = Boolean(targetPeriod);
       if (!targetPeriod) {
-        targetPeriod = periods.find(p => p.startMin > nowMin) || null;
+        targetPeriod = periods.find(p => p.startMin > nowMin && (p.startMin - nowMin) <= 10) || null;
       }
       if (!targetPeriod) return null;
 
@@ -3248,7 +3248,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.16\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.17\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -3335,7 +3335,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.16',
+        version: 'v2.17',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
