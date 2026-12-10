@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.30 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.31 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -218,7 +218,7 @@
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950 border-b border-slate-300/80 dark:border-slate-800" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-950 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.30</span>
+      <span>v2.31</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -639,7 +639,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.30
+        S-Plan • v2.31
       </div>
     </section>
   </main>
@@ -1249,7 +1249,7 @@
 
   <script>
     /*!
-     * S-Plan v2.30 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.31 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -2062,6 +2062,34 @@
       return { placed, target };
     }
 
+    function getWeeklySlotSequenceLabel(dayName, periodNum) {
+      const seqCounters = {};
+      let targetEntry = null;
+      let targetSeq = 0;
+      let targetMapKey = '';
+      WEEKDAYS_ALL.forEach(dName => {
+        const sorted = [...(state.scheduleEntries[dName] || [])]
+          .filter(e => e && e.courseTitle)
+          .sort((a, b) => Number(a.period) - Number(b.period));
+        sorted.forEach(e => {
+          const clsKey = String(e.className || e.grade || '').trim();
+          const cKey = String(e.courseId || e.courseTitle || '');
+          const mapKey = `${clsKey}__${cKey}`;
+          seqCounters[mapKey] = (seqCounters[mapKey] || 0) + 1;
+          if (dName === dayName && Number(e.period) === Number(periodNum)) {
+            targetEntry = e;
+            targetSeq = seqCounters[mapKey];
+            targetMapKey = mapKey;
+          }
+        });
+      });
+      if (!targetEntry || !targetSeq) return null;
+      const stats = getScheduleCourseHourStats(targetEntry);
+      const total = stats.target > 0 ? Math.max(stats.target, seqCounters[targetMapKey] || 0) : (seqCounters[targetMapKey] || 0);
+      if (!total) return null;
+      return { seq: targetSeq, total, text: `${targetSeq}/${total}` };
+    }
+
     function renderHourStatusBadge(stats, compact = false, onBrandBg = false) {
       const { placed, target } = stats || { placed: 0, target: 0 };
       if (!target) {
@@ -2621,6 +2649,7 @@
         course: matched,
         period: targetPeriod,
         className: ent.className || ent.grade,
+        seqInfo: getWeeklySlotSequenceLabel(todayName, targetPeriod.period),
         isNow
       };
     }
@@ -2765,7 +2794,8 @@
           const ent = entries.find(e => Number(e.period) === p.period);
           if (nowMin >= p.startMin && nowMin < p.endMin) {
             const rem = p.endMin - nowMin;
-            const label = ent && ent.courseTitle ? `${ent.className || ent.grade} • ${ent.courseTitle}` : 'Ders';
+            const seqInfo = ent && ent.courseTitle ? getWeeklySlotSequenceLabel(todayName, p.period) : null;
+            const label = ent && ent.courseTitle ? `${ent.className || ent.grade}${seqInfo ? ` (${seqInfo.text})` : ''} • ${ent.courseTitle}` : 'Ders';
             pills.push(`<div class="snap-start shrink-0 px-3 py-2 rounded-xl bg-emerald-500 text-white border border-emerald-300 shadow-sm text-xs">
               <div class="font-extrabold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-white animate-pulse"></span> Şu An: ${p.period}. Ders (${rem} dk kaldı)</div>
               <div class="text-[11px] text-white/95 font-semibold mt-0.5">${escapeHtml(label)} • ${p.startStr}–${p.endStr}</div>
@@ -2794,7 +2824,8 @@
       for (let j = firstUpcomingIdx; j < periods.length; j++) {
         const up = periods[j];
         const ent = entries.find(e => Number(e.period) === up.period);
-        const clsText = ent && ent.courseTitle ? `${ent.className || ent.grade} • ${ent.courseTitle}` : 'Boş Ders';
+        const upSeq = ent && ent.courseTitle ? getWeeklySlotSequenceLabel(todayName, up.period) : null;
+        const clsText = ent && ent.courseTitle ? `${ent.className || ent.grade}${upSeq ? ` (${upSeq.text})` : ''} • ${ent.courseTitle}` : 'Boş Ders';
         const prefix = j === firstUpcomingIdx ? 'Sonraki: ' : '';
         pills.push(`<div class="snap-start shrink-0 px-3 py-2 rounded-xl border text-xs ${light ? 'bg-slate-900/10 border-slate-900/15 text-slate-900' : 'bg-white/12 border-white/15 text-white'}">
           <div class="font-bold ${light ? 'text-slate-900' : 'text-white'}">${prefix}${up.period}. Ders (${up.startStr}–${up.endStr})</div>
@@ -2945,7 +2976,7 @@
       const badgeEl = document.getElementById('homeHeroBadge');
       if (badgeEl) {
         badgeEl.innerHTML = live
-          ? `<i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> ${live.isNow ? 'Şu Anki Ders' : 'Sıradaki Ders'} • ${escapeHtml(live.className)} (${live.period.period}. Ders)`
+          ? `<i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> ${live.isNow ? 'Şu Anki Ders' : 'Sıradaki Ders'} • ${escapeHtml(live.className)}${live.seqInfo ? ` (${live.seqInfo.text})` : ''} • ${live.period.period}. Ders`
           : `<i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> Güncel Eğitim Haftası`;
       }
       const jumpBtnEl = document.getElementById('homeJumpCurrentBtn');
@@ -3771,7 +3802,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.30\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.31\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -3858,7 +3889,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.30',
+        version: 'v2.31',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
