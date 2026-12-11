@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.37 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.42 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -218,7 +218,7 @@
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950 border-b border-slate-300/80 dark:border-slate-800" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-950 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.37</span>
+      <span>v2.42</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -289,9 +289,16 @@
             </h3>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">Sağa/sola kaydırarak sonraki günleri görün; derse tıklayıp planını açın.</p>
           </div>
-          <button id="homeEditScheduleBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-100 text-xs font-semibold shrink-0 hover:bg-brand-100 transition">
-            Düzenle
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="homeOpenIcsModalBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="Ders programını ve kazanımları iPhone/Android Takvim'e (.ics) aktar">
+              <i data-lucide="calendar-plus" class="w-4 h-4 shrink-0"></i>
+              <span class="sm:hidden">Takvim</span>
+              <span class="hidden sm:inline">Takvime Aktar</span>
+            </button>
+            <button id="homeEditScheduleBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-100 text-xs font-semibold shrink-0 hover:bg-brand-100 transition">
+              Düzenle
+            </button>
+          </div>
         </div>
         <div id="homeScheduleDayPills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
         <div id="homeNotTodayBanner" class="hidden px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -555,6 +562,9 @@
             <button id="exportSchedPdfBtn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-[11px] font-semibold flex items-center gap-1 transition" title="Haftalık programı PDF / yazdır">
               <i data-lucide="printer" class="w-3.5 h-3.5 text-brand-600"></i><span>PDF / Yazdır</span>
             </button>
+            <button id="schedOpenIcsModalBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-semibold flex items-center gap-1 transition" title="Takvime Aktar (.ics)">
+              <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i><span>Takvime Aktar (.ics)</span>
+            </button>
           </div>
         </div>
         <div id="schedWeeklyTableWrap"></div>
@@ -687,7 +697,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.37
+        S-Plan • v2.42
       </div>
     </section>
   </main>
@@ -1038,6 +1048,72 @@
     </div>
   </div>
 
+
+  <!-- Takvime Aktar (.ics) Modalı -->
+  <div id="icsExportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-300/80 dark:border-slate-800 max-w-md w-full p-5 shadow-2xl anim-fade space-y-4">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 class="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <i data-lucide="calendar-plus" class="w-4 h-4 text-brand-600"></i>
+            <span>Takvime Aktar (.ics)</span>
+          </h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Her ders saati, kendi sınıfı ve o haftanın kazanım özetiyle aktarılır.</p>
+        </div>
+        <button type="button" id="icsCloseBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1.5">Kaç Günlük Program Aktarılsın?</label>
+          <div id="icsRangeGroup" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            <button type="button" data-ics-range="1d" class="ics-range-btn px-2.5 py-2 rounded-xl border text-xs font-semibold transition">1 Günlük (Bugün)</button>
+            <button type="button" data-ics-range="7d" class="ics-range-btn px-2.5 py-2 rounded-xl border text-xs font-semibold transition">1 Haftalık (7 Gün)</button>
+            <button type="button" data-ics-range="14d" class="ics-range-btn px-2.5 py-2 rounded-xl border text-xs font-semibold transition">2 Haftalık (14 Gün)</button>
+            <button type="button" data-ics-range="30d" class="ics-range-btn px-2.5 py-2 rounded-xl border text-xs font-semibold transition">1 Aylık (30 Gün)</button>
+            <button type="button" data-ics-range="term" class="ics-range-btn col-span-2 sm:col-span-2 px-2.5 py-2 rounded-xl border text-xs font-semibold transition">Tüm Eğitim-Öğretim Yılı</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="icsAlarmSelect" class="block font-bold mb-1.5">Ders Başlamadan Kaç Dakika Önce Bildirsin?</label>
+          <select id="icsAlarmSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-950 text-xs font-semibold outline-none focus:border-brand-500">
+            <option value="0">Hatırlatma Yok</option>
+            <option value="1">1 dakika önce</option>
+            <option value="2">2 dakika önce</option>
+            <option value="3">3 dakika önce</option>
+            <option value="5" selected>5 dakika önce</option>
+            <option value="10">10 dakika önce</option>
+            <option value="15">15 dakika önce</option>
+          </select>
+        </div>
+
+        <label class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer">
+          <input id="icsIncludeSummaryChk" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+          <span class="text-[11px] leading-snug text-slate-700 dark:text-slate-200">
+            <strong>Kazanım ve Ders Notlarını Ekle:</strong> Her ders saatine o dersin kendi haftalık kazanım özeti, şube notu ve sınav işareti eklensin.
+          </span>
+        </label>
+
+        <div id="icsPreviewCountBox" class="px-3 py-2 rounded-xl bg-brand-50 dark:bg-brand-900/25 border border-brand-200 dark:border-brand-800 text-[11px] font-semibold text-brand-700 dark:text-brand-100"></div>
+
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+          İndirilen <code>.ics</code> dosyasına dokunduğunuzda iPhone Takvim açılır. Oluşturduğunuz <strong>S-Plan</strong> takvimini seçip eklediğinizde kilit ekranında sıradaki ders ve kazanım özeti görünür.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="icsCancelBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">İptal</button>
+        <button id="icsDownloadBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Takvim Dosyası (.ics) İndir</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Hafta Düzenleme Modalı -->
   <div id="weekEditModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-300/80 dark:border-slate-800 max-w-lg w-full max-h-[88vh] flex flex-col p-5 shadow-2xl anim-fade space-y-3.5">
@@ -1358,7 +1434,7 @@
 
   <script>
     /*!
-     * S-Plan v2.37 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.42 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -3487,6 +3563,226 @@
       });
     }
 
+
+    // === Takvime Aktar (.ics) Oluşturucu ===
+    let icsSelectedRange = '7d';
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function formatIcsLocalDateTime(dateObj, hhmm) {
+      const [hh, mm] = String(hhmm || '08:30').split(':').map(x => parseInt(x, 10) || 0);
+      return `${dateObj.getFullYear()}${pad2(dateObj.getMonth() + 1)}${pad2(dateObj.getDate())}T${pad2(hh)}${pad2(mm)}00`;
+    }
+    function escapeIcsText(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\r\n|\r|\n/g, '\\n')
+        .replace(/;/g, '\\;')
+        .replace(/,/g, '\\,');
+    }
+    function foldIcsLine(line) {
+      const out = [];
+      let cur = String(line || '');
+      while (cur.length > 72) {
+        out.push(cur.slice(0, 72));
+        cur = ' ' + cur.slice(72);
+      }
+      out.push(cur);
+      return out.join('\r\n');
+    }
+    function findCourseObjForEntry(ent) {
+      if (!ent) return null;
+      if (ent.courseId) {
+        for (const g of Object.keys(SEED_DATA.catalog || {})) {
+          const f = (SEED_DATA.catalog[g] || []).find(c => c.id === ent.courseId);
+          if (f) return { grade: g, ...f };
+        }
+      }
+      if (ent.grade && SEED_DATA.catalog[ent.grade]) {
+        const f = SEED_DATA.catalog[ent.grade].find(c => c.title === ent.courseTitle);
+        if (f) return { grade: ent.grade, ...f };
+      }
+      return { id: ent.courseId || '', grade: ent.grade || '', title: ent.courseTitle || '' };
+    }
+    function buildIcsEvents(rangeKey, alarmMin, includeSummary) {
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let startDay = todayStart;
+      let endDay = todayStart;
+
+      if (rangeKey === '1d') {
+        startDay = todayStart;
+        endDay = todayStart;
+      } else if (rangeKey === '7d') {
+        startDay = todayStart;
+        endDay = new Date(todayStart.getFullYear(), todayStart.getMonth(), todayStart.getDate() + 6);
+      } else if (rangeKey === '14d') {
+        startDay = todayStart;
+        endDay = new Date(todayStart.getFullYear(), todayStart.getMonth(), todayStart.getDate() + 13);
+      } else if (rangeKey === '30d') {
+        startDay = todayStart;
+        endDay = new Date(todayStart.getFullYear(), todayStart.getMonth(), todayStart.getDate() + 29);
+      } else {
+        const calStart = new Date((state.calendar.startDate || '2026-09-14') + 'T00:00:00');
+        const calEnd = new Date((state.calendar.endDate || '2027-06-25') + 'T00:00:00');
+        startDay = calStart > todayStart ? calStart : todayStart;
+        endDay = calEnd;
+      }
+
+      // Her dersin akademik takvimini önbellekle
+      const timelineCache = {};
+      function getTimelineForCourse(cObj) {
+        const key = cObj && cObj.id ? cObj.id : '__default__';
+        if (timelineCache[key]) return timelineCache[key];
+        const pData = cObj && cObj.id ? getPlanDataForCourse(cObj) : { hasPlan: false, headers: [], weeks: [] };
+        const wkCount = pData.hasPlan && pData.weeks.length ? pData.weeks : Array.from({ length: 37 }, (_, i) => ({ HAFTA: `${i + 1}. Hafta` }));
+        const tl = buildAcademicTimeline(wkCount);
+        timelineCache[key] = { pData, slots: tl.slots };
+        return timelineCache[key];
+      }
+
+      const events = [];
+      const dtStamp = `${now.getUTCFullYear()}${pad2(now.getUTCMonth() + 1)}${pad2(now.getUTCDate())}T${pad2(now.getUTCHours())}${pad2(now.getUTCMinutes())}${pad2(now.getUTCSeconds())}Z`;
+
+      for (let d = new Date(startDay); d <= endDay; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+        const jsDay = d.getDay();
+        const trIdx = jsDay === 0 ? 6 : jsDay - 1;
+        const dayName = WEEKDAYS_ALL[trIdx];
+        const entries = state.scheduleEntries[dayName] || [];
+        if (!entries.length) continue;
+
+        const periods = computePeriodsForGroup(getDayGroup(dayName));
+        const monMs = getMondayOfWeek(d).getTime();
+        const dateIso = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+        periods.forEach((p, pIdx) => {
+          const ent = entries.find(e => Number(e.period) === p.period);
+          if (!ent || !ent.courseTitle) return;
+
+          const cObj = findCourseObjForEntry(ent);
+          const { pData, slots } = getTimelineForCourse(cObj);
+          const matchedSlot = slots.find(s => s.mondayMs === monMs);
+          if (matchedSlot && matchedSlot.type === 'holiday') return; // Tatil haftasında ders ekleme
+
+          const seqInfo = getWeeklySlotSequenceLabel(dayName, p.period);
+          const seqStr = seqInfo ? ` (${seqInfo.text})` : '';
+          const clsLabel = ent.className || ent.grade || '';
+          const summary = `${clsLabel}${seqStr} • ${ent.courseTitle}`;
+
+          let nextLine = 'Sonraki Ders: Bugünün son dersi';
+          for (let j = pIdx + 1; j < periods.length; j++) {
+            const np = periods[j];
+            const nEnt = entries.find(e => Number(e.period) === np.period && e.courseTitle);
+            if (nEnt) {
+              const nSeq = getWeeklySlotSequenceLabel(dayName, np.period);
+              const nCls = nEnt.className || nEnt.grade || '';
+              nextLine = `Sonraki Ders: ${np.period}. Ders • ${nCls}${nSeq ? ` (${nSeq.text})` : ''} • ${nEnt.courseTitle} (${np.startStr})`;
+              break;
+            }
+          }
+
+          const descParts = [`${p.period}. Ders (${p.startStr}–${p.endStr})`, nextLine];
+          if (matchedSlot && matchedSlot.type === 'lesson') {
+            const offset = clsLabel ? getClassOffsetWeeks(cObj.id, clsLabel) : 0;
+            const targetLessonIdx = Math.max(0, Math.min((pData.weeks.length || 1) - 1, matchedSlot.lessonIdx - offset));
+            const targetSlot = slots.find(s => s.type === 'lesson' && s.lessonIdx === targetLessonIdx) || matchedSlot;
+            descParts.push(`Hafta: ${targetSlot.label} (${targetSlot.dateRange})${offset !== 0 ? ` [${clsLabel} ${offset > 0 ? '+' + offset : offset} hf kaydırılmış]` : ''}`);
+
+            if (includeSummary && pData.hasPlan && targetSlot.data) {
+              const avail = pData.headers.filter(h => h.toUpperCase() !== 'HAFTA' && h.toUpperCase() !== 'DERS SAATİ');
+              const chosen = getSummaryFieldsForCourse(cObj.id, avail).slice(0, 3);
+              chosen.forEach(f => {
+                if (targetSlot.data[f]) descParts.push(`${f}: ${targetSlot.data[f]}`);
+              });
+            }
+            if (includeSummary) {
+              const evs = getSpecialEventsForWeek(targetLessonIdx);
+              if (evs.length) descParts.push(`Önemli Gün: ${evs.map(e => e.title).join(', ')}`);
+              const cNote = clsLabel ? getClassWeekNote(cObj.id, clsLabel, targetLessonIdx) : '';
+              if (cNote) descParts.push(`${clsLabel} Notu: ${cNote}`);
+              const wNote = getWeekNote(cObj.id, targetLessonIdx);
+              if (wNote) descParts.push(`Genel Not: ${wNote}`);
+            }
+          }
+
+          const dtStart = formatIcsLocalDateTime(d, p.startStr);
+          const dtEnd = formatIcsLocalDateTime(d, p.endStr);
+          const uid = `splan-${dateIso}-p${p.period}-${(cObj.id || 'ders').replace(/[^a-zA-Z0-9_-]/g, '')}@splan.local`;
+          events.push({ uid, dtStamp, dtStart, dtEnd, summary, description: descParts.join('\n'), alarmMin });
+        });
+      }
+      return events;
+    }
+    function updateIcsPreviewCount() {
+      const box = document.getElementById('icsPreviewCountBox');
+      if (!box) return;
+      const alarmMin = Number(document.getElementById('icsAlarmSelect').value) || 0;
+      const incSum = Boolean(document.getElementById('icsIncludeSummaryChk').checked);
+      const evs = buildIcsEvents(icsSelectedRange, alarmMin, incSum);
+      box.textContent = evs.length
+        ? `Bu seçimle ${evs.length} ders saati etkinliği oluşturulacak.`
+        : 'Seçilen aralıkta ders programınızda kayıtlı ders bulunamadı (tatil haftası olabilir).';
+      document.querySelectorAll('.ics-range-btn').forEach(btn => {
+        const active = btn.dataset.icsRange === icsSelectedRange;
+        btn.className = `ics-range-btn ${btn.dataset.icsRange === 'term' ? 'col-span-2 ' : ''}px-2.5 py-2 rounded-xl border text-xs font-semibold transition ` +
+          (active ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-brand-500');
+      });
+    }
+    function openIcsExportModal() {
+      updateIcsPreviewCount();
+      const m = document.getElementById('icsExportModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      refreshIcons();
+    }
+    function closeIcsExportModal() {
+      const m = document.getElementById('icsExportModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function downloadIcsCalendar() {
+      const alarmMin = Number(document.getElementById('icsAlarmSelect').value) || 0;
+      const incSum = Boolean(document.getElementById('icsIncludeSummaryChk').checked);
+      const events = buildIcsEvents(icsSelectedRange, alarmMin, incSum);
+      if (!events.length) { showToast('Aktarılacak ders saati bulunamadı'); return; }
+
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//S-Plan//Ogretmen Ders Programi//TR',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'X-WR-CALNAME:S-Plan',
+        'X-WR-TIMEZONE:Europe/Istanbul'
+      ];
+      events.forEach(ev => {
+        lines.push('BEGIN:VEVENT');
+        lines.push(foldIcsLine(`UID:${ev.uid}`));
+        lines.push(`DTSTAMP:${ev.dtStamp}`);
+        lines.push(`DTSTART:${ev.dtStart}`);
+        lines.push(`DTEND:${ev.dtEnd}`);
+        lines.push(foldIcsLine(`SUMMARY:${escapeIcsText(ev.summary)}`));
+        lines.push(foldIcsLine(`DESCRIPTION:${escapeIcsText(ev.description)}`));
+        if (ev.alarmMin > 0) {
+          lines.push('BEGIN:VALARM');
+          lines.push('ACTION:DISPLAY');
+          lines.push(foldIcsLine(`DESCRIPTION:${escapeIcsText('Sıradaki Ders: ' + ev.summary)}`));
+          lines.push(`TRIGGER:-PT${ev.alarmMin}M`);
+          lines.push('END:VALARM');
+        }
+        lines.push('END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+
+      const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `S-Plan_Takvim_${icsSelectedRange}.ics`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      closeIcsExportModal();
+      showToast(`${events.length} ders saati .ics dosyası olarak indirildi`);
+    }
+
     // === Haftalık Ders Programını PNG / PDF Olarak Dışa Aktar ===
     function exportScheduleAsPdf() {
       const grp = state.schedGroup || 'weekday';
@@ -4477,7 +4773,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.37\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.42\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -4564,7 +4860,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.37',
+        version: 'v2.42',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
@@ -6169,6 +6465,21 @@
     // === Zil Bildirim Ayarları & Program PDF/PNG İndirme ===
     document.getElementById('exportSchedPdfBtn').addEventListener('click', exportScheduleAsPdf);
     document.getElementById('exportSchedPngBtn').addEventListener('click', exportScheduleAsPng);
+    document.getElementById('homeOpenIcsModalBtn').addEventListener('click', openIcsExportModal);
+    document.getElementById('schedOpenIcsModalBtn').addEventListener('click', openIcsExportModal);
+    document.getElementById('icsCloseBtn').addEventListener('click', closeIcsExportModal);
+    document.getElementById('icsCancelBtn').addEventListener('click', closeIcsExportModal);
+    document.getElementById('icsExportModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeIcsExportModal(); });
+    document.querySelectorAll('.ics-range-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        icsSelectedRange = btn.dataset.icsRange;
+        updateIcsPreviewCount();
+      });
+    });
+    document.getElementById('icsAlarmSelect').addEventListener('change', updateIcsPreviewCount);
+    document.getElementById('icsIncludeSummaryChk').addEventListener('change', updateIcsPreviewCount);
+    document.getElementById('icsDownloadBtn').addEventListener('click', downloadIcsCalendar);
+
     document.getElementById('toggleBellAlertBtn').addEventListener('click', () => {
       state.bellAlerts.enabled = !state.bellAlerts.enabled;
       savePersisted();
