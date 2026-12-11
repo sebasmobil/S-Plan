@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.33 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.34 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -218,7 +218,7 @@
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950 border-b border-slate-300/80 dark:border-slate-800" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-950 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.33</span>
+      <span>v2.34</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -253,6 +253,7 @@
               <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
               <span>Özeti Seç</span>
             </button>
+            <span id="homeHeroEventsBadge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/40 text-[11px] font-bold"></span>
           </div>
           <div class="flex items-center justify-between gap-2 mt-2">
             <h2 id="homeCurrentWeekTitle" class="text-lg sm:text-xl font-extrabold min-w-0">12. Hafta</h2>
@@ -363,16 +364,22 @@
             </div>
           </div>
 
-          <div id="viewToolbar" class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-800">
+          <div id="viewToolbar" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-800">
             <div class="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700">
               <button type="button" data-view-mode="card" class="view-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold">Hafta Hafta</button>
               <button type="button" data-view-mode="table" class="view-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold">Tüm Liste</button>
+            </div>
+            <div class="relative flex-1 min-w-[155px] max-w-xs">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2"></i>
+              <input id="planContentSearch" type="text" placeholder="Plan içinde konu / kazanım ara..." class="w-full pl-8 pr-7 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-brand-500 text-xs outline-none transition" />
+              <button id="clearPlanContentSearchBtn" type="button" class="hidden absolute right-2 top-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold" aria-label="Aramayı temizle">×</button>
             </div>
             <button id="openFieldsBtn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
               <i data-lucide="list-filter" class="w-3.5 h-3.5"></i>
               <span>Alanlar / Sırala</span>
             </button>
           </div>
+          <div id="planSearchResults" class="hidden pt-2 border-t border-slate-200/70 dark:border-slate-800/70 space-y-1.5"></div>
         </section>
 
         <div id="calendarFitBanner" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200 font-semibold flex items-center gap-2">
@@ -383,6 +390,10 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
             <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">Haftalık Takvim Şeridi</span>
             <div class="flex items-center gap-1.5 shrink-0">
+              <button id="openSpecialEventBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-semibold flex items-center gap-1 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition" title="Bu haftaya yazılı / önemli gün işaretle">
+                <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Sınav / Gün</span>
+              </button>
               <button id="currentWeekBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold flex items-center gap-1 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition" title="Bugünün bulunduğu haftaya git">
                 <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
                 <span>Güncel Hafta</span>
@@ -431,6 +442,10 @@
               <button type="button" data-sched-group="weekday" class="sched-group-btn px-2.5 py-1 rounded-lg text-xs font-semibold">Hafta İçi</button>
               <button type="button" data-sched-group="weekend" class="sched-group-btn px-2.5 py-1 rounded-lg text-xs font-semibold">Hafta Sonu</button>
             </div>
+            <button id="toggleBellAlertBtn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1 hover:bg-slate-50 dark:hover:bg-slate-800 transition" title="Ders/teneffüs bildirim ayarları">
+              <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+              <span id="bellAlertBadgeText" class="hidden sm:inline">Uyarı Kapalı</span>
+            </button>
             <button id="toggleTimingBtn" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1 hover:bg-slate-50 dark:hover:bg-slate-800">
               <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
               <span>Zil Saatleri</span>
@@ -468,6 +483,31 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div id="customBreaksGrid" class="flex flex-wrap gap-1.5"></div>
             <button id="saveScheduleTimingBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shrink-0">Saatleri Güncelle</button>
+          </div>
+          <div id="bellAlertPanel" class="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
+                <input id="bellAlertEnabledChk" type="checkbox" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                <span>Ders/Teneffüs Uyarısı</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-600 dark:text-slate-300">
+                <input id="bellAlertSoundChk" type="checkbox" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                <span>Sesli Zil</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-600 dark:text-slate-300">
+                <input id="bellAlertNotifyChk" type="checkbox" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                <span>Tarayıcı Bildirimi</span>
+              </label>
+              <select id="bellAlertMinutesSel" aria-label="Uyarı süresi" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                <option value="1">1 dk kala</option>
+                <option value="2">2 dk kala</option>
+                <option value="3">3 dk kala</option>
+                <option value="5">5 dk kala</option>
+              </select>
+            </div>
+            <button id="testBellSoundBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-semibold flex items-center gap-1">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i><span>Sesi Test Et</span>
+            </button>
           </div>
         </div>
       </div>
@@ -507,7 +547,15 @@
             </h3>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Tüm haftayı tek tabloda görün; boş veya dolu hücreye dokunup seçili kalıbı atayın.</p>
           </div>
-          <span id="schedWeeklyPresetBadge" class="hidden px-2.5 py-1 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-100 text-[11px] font-semibold"></span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="schedWeeklyPresetBadge" class="hidden px-2.5 py-1 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-100 text-[11px] font-semibold"></span>
+            <button id="exportSchedPngBtn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-[11px] font-semibold flex items-center gap-1 transition" title="Haftalık programı görsel (PNG) olarak indir">
+              <i data-lucide="image" class="w-3.5 h-3.5 text-emerald-600"></i><span>Görsel (PNG)</span>
+            </button>
+            <button id="exportSchedPdfBtn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-[11px] font-semibold flex items-center gap-1 transition" title="Haftalık programı PDF / yazdır">
+              <i data-lucide="printer" class="w-3.5 h-3.5 text-brand-600"></i><span>PDF / Yazdır</span>
+            </button>
+          </div>
         </div>
         <div id="schedWeeklyTableWrap"></div>
         <div id="schedWeeklySummaryBar" class="hidden pt-2 border-t border-slate-200/70 dark:border-slate-800/80 flex flex-wrap items-center gap-1.5"></div>
@@ -639,7 +687,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.33
+        S-Plan • v2.34
       </div>
     </section>
   </main>
@@ -896,6 +944,13 @@
             <div class="text-[10px] opacity-75 font-normal">Bu haftaya kişisel hatırlatma veya ders notu düş</div>
           </div>
         </button>
+        <button id="waEventBtn" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-800 text-xs font-semibold hover:bg-rose-100 transition text-left">
+          <i data-lucide="bookmark-plus" class="w-4 h-4 shrink-0"></i>
+          <div>
+            <div>Sınav / Önemli Gün İşaretle</div>
+            <div class="text-[10px] opacity-75 font-normal">1./2. yazılı, ortak sınav veya zümre tarihi ekle</div>
+          </div>
+        </button>
         <button id="waEditBtn" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-brand-500 transition text-left">
           <i data-lucide="pencil" class="w-4 h-4 shrink-0"></i>
           <div>
@@ -933,6 +988,11 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
+      <div class="flex items-center gap-2">
+        <label for="weekNoteClassSelect" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Kapsam / Şube:</label>
+        <select id="weekNoteClassSelect" class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-950 text-xs font-semibold outline-none focus:border-brand-500"></select>
+        <button id="weekNoteAddClassBtn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 text-[11px] font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">+ Şube</button>
+      </div>
       <textarea id="weekNoteInput" rows="4" placeholder="Bu hafta için hatırlatma, ödev, etkinlik veya ders notu yazın..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-950 text-xs outline-none focus:border-brand-500 resize-y"></textarea>
       <div class="flex items-center justify-between gap-2 pt-1">
         <button id="weekNoteDeleteBtn" type="button" class="hidden px-3 py-2 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-100 transition">Notu Sil</button>
@@ -941,6 +1001,34 @@
           <button id="weekNoteSaveBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">Kaydet</button>
         </div>
       </div>
+    </div>
+  </div>
+
+
+  <!-- Sınav / Önemli Gün Modalı -->
+  <div id="specialEventModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-300/80 dark:border-slate-800 max-w-md w-full p-5 shadow-2xl anim-fade space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="specialEventModalTitle" class="font-bold text-sm text-slate-900 dark:text-slate-100">Sınav / Önemli Gün İşaretle</h3>
+          <p id="specialEventModalSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" id="specialEventCloseBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" data-ev-preset="1. Yazılı Haftası" data-ev-kind="exam1" class="ev-preset-btn px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] font-semibold">1. Yazılı Haftası</button>
+        <button type="button" data-ev-preset="2. Yazılı Haftası" data-ev-kind="exam2" class="ev-preset-btn px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] font-semibold">2. Yazılı Haftası</button>
+        <button type="button" data-ev-preset="MEB Ortak Sınavı" data-ev-kind="common" class="ev-preset-btn px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-[11px] font-semibold">MEB Ortak Sınavı</button>
+        <button type="button" data-ev-preset="Zümre Toplantısı" data-ev-kind="meeting" class="ev-preset-btn px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-100 border border-brand-200 dark:border-brand-700 text-[11px] font-semibold">Zümre Toplantısı</button>
+        <button type="button" data-ev-preset="Proje / Performans Teslimi" data-ev-kind="other" class="ev-preset-btn px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-semibold">Proje Teslimi</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="specialEventTitleInput" type="text" placeholder="Özel başlık yazın (ör. 10 Kasım Anma, Deneme Sınavı)..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-950 text-xs outline-none focus:border-brand-500" />
+        <button id="specialEventAddBtn" type="button" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shrink-0">Ekle</button>
+      </div>
+      <div id="specialEventCurrentList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
     </div>
   </div>
 
@@ -1264,7 +1352,7 @@
 
   <script>
     /*!
-     * S-Plan v2.33 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.34 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -1309,6 +1397,11 @@
       homeSummaryFields: [],
       homeSummaryFieldsByCourse: {},
       weekNotes: {},
+      classProgress: {},
+      classNotes: {},
+      specialEvents: {},
+      bellAlerts: { enabled: false, sound: true, notify: false, minutesBefore: 3 },
+      planSearchQuery: '',
       scheduleTiming: JSON.parse(JSON.stringify(DEFAULT_TIMING)),
       scheduleEntries: {
         'Pazartesi': [
@@ -1430,6 +1523,10 @@
         if (Array.isArray(p.homeSummaryFields)) state.homeSummaryFields = p.homeSummaryFields;
         if (p.homeSummaryFieldsByCourse && typeof p.homeSummaryFieldsByCourse === 'object') state.homeSummaryFieldsByCourse = p.homeSummaryFieldsByCourse;
         if (p.weekNotes && typeof p.weekNotes === 'object') state.weekNotes = p.weekNotes;
+        if (p.classProgress && typeof p.classProgress === 'object') state.classProgress = p.classProgress;
+        if (p.classNotes && typeof p.classNotes === 'object') state.classNotes = p.classNotes;
+        if (p.specialEvents && typeof p.specialEvents === 'object') state.specialEvents = p.specialEvents;
+        if (p.bellAlerts && typeof p.bellAlerts === 'object') state.bellAlerts = { ...state.bellAlerts, ...p.bellAlerts };
         if (p.timingCustomized && p.scheduleTiming) {
           state.scheduleTiming = p.scheduleTiming;
           state.timingCustomized = true;
@@ -1466,6 +1563,10 @@
           homeSummaryFields: state.homeSummaryFields,
           homeSummaryFieldsByCourse: state.homeSummaryFieldsByCourse,
           weekNotes: state.weekNotes,
+          classProgress: state.classProgress,
+          classNotes: state.classNotes,
+          specialEvents: state.specialEvents,
+          bellAlerts: state.bellAlerts,
           scheduleTiming: state.scheduleTiming,
           timingCustomized: state.timingCustomized,
           scheduleEntries: state.scheduleEntries,
@@ -1905,7 +2006,18 @@
                   : 'bg-brand-600 text-white'
               }">${escapeHtml(ent.className || ent.grade || '')}</span>
               <div class="min-w-0">
-                <div class="text-[13px] font-semibold leading-tight truncate ${isNow ? 'text-emerald-700 dark:text-emerald-300' : ''}">${escapeHtml(ent.courseTitle)}</div>
+                <div class="text-[13px] font-semibold leading-tight truncate flex items-center gap-1.5 ${isNow ? 'text-emerald-700 dark:text-emerald-300' : ''}">
+                  <span class="truncate">${escapeHtml(ent.courseTitle)}</span>
+                  ${(() => {
+                    const clsN = String(ent.className || '').trim();
+                    const curL = typeof state.currentSlotIdx === 'number' && state.currentSlots && state.currentSlots[state.currentSlotIdx] && state.currentSlots[state.currentSlotIdx].type === 'lesson'
+                      ? state.currentSlots[state.currentSlotIdx].lessonIdx : null;
+                    if (!clsN || curL === null || !ent.courseId) return '';
+                    const done = isClassWeekDone(ent.courseId, clsN, curL);
+                    const cNote = getClassWeekNote(ent.courseId, clsN, curL);
+                    return `${done ? '<span class="text-emerald-600 dark:text-emerald-400 text-[11px] font-extrabold shrink-0" title="Bu hafta işlendi">✓</span>' : ''}${cNote ? '<span class="text-amber-500 text-[11px] shrink-0" title="Şube notu var">📝</span>' : ''}`;
+                  })()}
+                </div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">${p.period}. Ders • ${p.startStr}–${p.endStr}</div>
               </div>
             </div>
@@ -3013,6 +3125,16 @@
         const hFetchBtn = document.getElementById('homeManualFetchBtn');
         if (hFetchBtn) hFetchBtn.addEventListener('click', () => fetchCoursePlanFromServer(cObj, true));
       } else if (curSlot) {
+        const heroEvBadge = document.getElementById('homeHeroEventsBadge');
+        if (heroEvBadge) {
+          const evs = curSlot.type === 'lesson' ? getSpecialEventsForWeek(curSlot.lessonIdx) : [];
+          if (evs.length) {
+            heroEvBadge.classList.remove('hidden');
+            heroEvBadge.textContent = `📝 ${evs.map(x => x.title).join(' • ')}`;
+          } else {
+            heroEvBadge.classList.add('hidden');
+          }
+        }
         document.getElementById('homeCurrentWeekTitle').textContent = `${curSlot.label} • ${cObj.grade} ${cObj.title}`;
         document.getElementById('homeCurrentWeekRange').textContent = curSlot.dateRange;
         const snipEl = document.getElementById('homeCurrentWeekSnippets');
@@ -3161,6 +3283,321 @@
       else delete state.weekNotes[courseId];
     }
 
+
+    // === Şube Bazlı İlerleme & Notlar ===
+    function getKnownClassesForCourse(courseObj) {
+      const set = new Set();
+      if (!courseObj) return [];
+      const cid = String(courseObj.id || '');
+      const ctitle = String(courseObj.title || '');
+      const cgrade = String(courseObj.grade || '');
+      WEEKDAYS_ALL.forEach(d => {
+        (state.scheduleEntries[d] || []).forEach(e => {
+          if (!e) return;
+          if ((cid && e.courseId === cid) || (e.grade === cgrade && e.courseTitle === ctitle)) {
+            if (e.className) set.add(String(e.className).trim());
+          }
+        });
+      });
+      (state.schedulePresets || []).forEach(pr => {
+        if (!pr) return;
+        if ((cid && pr.courseId === cid) || (pr.grade === cgrade && pr.courseTitle === ctitle)) {
+          if (pr.className) set.add(String(pr.className).trim());
+        }
+      });
+      Object.keys(state.classProgress[cid] || {}).forEach(k => set.add(k));
+      Object.keys(state.classNotes[cid] || {}).forEach(k => set.add(k));
+      return Array.from(set).filter(Boolean).sort((a, b) => a.localeCompare(b, 'tr'));
+    }
+    function isClassWeekDone(courseId, className, lessonIdx) {
+      const rec = state.classProgress[courseId] && state.classProgress[courseId][className];
+      return Boolean(rec && Array.isArray(rec.doneWeeks) && rec.doneWeeks.includes(lessonIdx));
+    }
+    function toggleClassWeekDone(courseId, className, lessonIdx) {
+      if (!state.classProgress[courseId]) state.classProgress[courseId] = {};
+      if (!state.classProgress[courseId][className]) state.classProgress[courseId][className] = { doneWeeks: [], offsetWeeks: 0 };
+      const arr = state.classProgress[courseId][className].doneWeeks;
+      const idx = arr.indexOf(lessonIdx);
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(lessonIdx);
+    }
+    function getClassOffsetWeeks(courseId, className) {
+      const rec = state.classProgress[courseId] && state.classProgress[courseId][className];
+      return rec ? (Number(rec.offsetWeeks) || 0) : 0;
+    }
+    function shiftClassOffsetWeeks(courseId, className, delta) {
+      if (!state.classProgress[courseId]) state.classProgress[courseId] = {};
+      if (!state.classProgress[courseId][className]) state.classProgress[courseId][className] = { doneWeeks: [], offsetWeeks: 0 };
+      const cur = Number(state.classProgress[courseId][className].offsetWeeks) || 0;
+      state.classProgress[courseId][className].offsetWeeks = Math.max(-5, Math.min(5, cur + delta));
+    }
+    function getClassWeekNote(courseId, className, lessonIdx) {
+      return (state.classNotes[courseId] && state.classNotes[courseId][className] && state.classNotes[courseId][className][lessonIdx]) || '';
+    }
+    function setClassWeekNote(courseId, className, lessonIdx, text) {
+      const clean = String(text || '').trim();
+      if (!state.classNotes[courseId]) state.classNotes[courseId] = {};
+      if (!state.classNotes[courseId][className]) state.classNotes[courseId][className] = {};
+      if (clean) state.classNotes[courseId][className][lessonIdx] = clean;
+      else {
+        delete state.classNotes[courseId][className][lessonIdx];
+        if (!Object.keys(state.classNotes[courseId][className]).length) delete state.classNotes[courseId][className];
+        if (!Object.keys(state.classNotes[courseId]).length) delete state.classNotes[courseId];
+      }
+    }
+
+    // === Sınav & Önemli Günler ===
+    function getSpecialEventsForWeek(lessonIdx) {
+      return Array.isArray(state.specialEvents[String(lessonIdx)]) ? state.specialEvents[String(lessonIdx)] : [];
+    }
+    function addSpecialEventForWeek(lessonIdx, title, kind) {
+      const k = String(lessonIdx);
+      const clean = String(title || '').trim();
+      if (!clean) return;
+      if (!state.specialEvents[k]) state.specialEvents[k] = [];
+      state.specialEvents[k].push({ id: `ev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, title: clean, kind: kind || 'other' });
+    }
+    function removeSpecialEventForWeek(lessonIdx, evId) {
+      const k = String(lessonIdx);
+      if (!state.specialEvents[k]) return;
+      state.specialEvents[k] = state.specialEvents[k].filter(ev => ev.id !== evId);
+      if (!state.specialEvents[k].length) delete state.specialEvents[k];
+    }
+
+    // === Çevrimdışı Zil Sesi & Ders/Teneffüs Bildirimleri ===
+    let lastBellAlertKey = '';
+    function playBellChime() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const now = ctx.currentTime;
+        [[587.33, 0, 0.22], [880, 0.2, 0.35]].forEach(([freq, delay, dur]) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + delay);
+          gain.gain.setValueAtTime(0.001, now + delay);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + delay + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + delay);
+          osc.stop(now + delay + dur + 0.02);
+        });
+      } catch (e) {}
+    }
+    function syncBellAlertUI() {
+      const cfg = state.bellAlerts || { enabled: false, sound: true, notify: false, minutesBefore: 3 };
+      const btn = document.getElementById('toggleBellAlertBtn');
+      const txt = document.getElementById('bellAlertBadgeText');
+      if (btn) {
+        btn.className = cfg.enabled
+          ? 'px-2.5 py-1.5 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1 transition'
+          : 'px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1 hover:bg-slate-50 dark:hover:bg-slate-800 transition';
+      }
+      if (txt) txt.textContent = cfg.enabled ? `Uyarı Açık (${cfg.minutesBefore} dk)` : 'Uyarı Kapalı';
+      const enEl = document.getElementById('bellAlertEnabledChk');
+      const sndEl = document.getElementById('bellAlertSoundChk');
+      const ntfEl = document.getElementById('bellAlertNotifyChk');
+      const minEl = document.getElementById('bellAlertMinutesSel');
+      if (enEl) enEl.checked = Boolean(cfg.enabled);
+      if (sndEl) sndEl.checked = Boolean(cfg.sound);
+      if (ntfEl) ntfEl.checked = Boolean(cfg.notify);
+      if (minEl) minEl.value = String(cfg.minutesBefore || 3);
+    }
+    function checkBellAlerts() {
+      const cfg = state.bellAlerts || {};
+      if (!cfg.enabled) return;
+      const todayIdx = getTodayDayIndex();
+      const dayName = WEEKDAYS_ALL[todayIdx];
+      const periods = computePeriodsForGroup(getDayGroup(dayName));
+      const entries = state.scheduleEntries[dayName] || [];
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const mb = Math.max(1, Number(cfg.minutesBefore) || 3);
+      const dateStr = now.toISOString().slice(0, 10);
+
+      periods.forEach(p => {
+        const ent = entries.find(e => Number(e.period) === p.period);
+        const label = (ent && ent.courseTitle) ? `${ent.className || ent.grade} • ${ent.courseTitle}` : `${p.period}. Ders`;
+        if (p.startMin - nowMin === mb) {
+          const key = `${dateStr}_start_${p.period}_${mb}`;
+          if (lastBellAlertKey !== key) {
+            lastBellAlertKey = key;
+            const msg = `${mb} dakika sonra ${p.period}. ders başlıyor: ${label} (${p.startStr})`;
+            if (cfg.sound) playBellChime();
+            showToast(msg);
+            if (cfg.notify && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+              new Notification('S-Plan Ders Hatırlatıcı', { body: msg });
+            }
+          }
+        } else if (p.endMin - nowMin === mb) {
+          const key = `${dateStr}_end_${p.period}_${mb}`;
+          if (lastBellAlertKey !== key) {
+            lastBellAlertKey = key;
+            const msg = `${p.period}. dersin bitimine ${mb} dakika kaldı (${p.endStr})`;
+            if (cfg.sound) playBellChime();
+            showToast(msg);
+            if (cfg.notify && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+              new Notification('S-Plan Teneffüs Hatırlatıcı', { body: msg });
+            }
+          }
+        }
+      });
+    }
+
+    // === Haftalık Ders Programını PNG / PDF Olarak Dışa Aktar ===
+    function exportScheduleAsPdf() {
+      const grp = state.schedGroup || 'weekday';
+      const days = grp === 'weekend' ? ['Cumartesi', 'Pazar'] : ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
+      const periods = computePeriodsForGroup(grp);
+      const pm = state.printMeta || {};
+      const teacherNames = (pm.teachers || []).map(t => t.name).filter(Boolean).join(', ');
+      const headerRows = days.map(d => `<th>${escapeHtml(d)}</th>`).join('');
+      const bodyRows = periods.map(p => {
+        const cells = days.map(d => {
+          const ent = (state.scheduleEntries[d] || []).find(e => Number(e.period) === p.period);
+          if (!ent || !ent.courseTitle) return `<td class="empty">—</td>`;
+          return `<td><div class="cls">${escapeHtml(ent.className || ent.grade || '')}</div><div class="crs">${escapeHtml(ent.courseTitle)}</div></td>`;
+        }).join('');
+        return `<tr><td class="time"><strong>${p.period}. Ders</strong><br/><span>${p.startStr}–${p.endStr}</span></td>${cells}</tr>`;
+      }).join('');
+      const win = window.open('', '_blank');
+      if (!win) { showToast('Lütfen açılır pencereye (popup) izin verin'); return; }
+      win.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>Haftalık Ders Programı</title>
+        <style>
+          @page { size: A4 landscape; margin: 12mm; }
+          body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; }
+          .head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #1d4ed8; padding-bottom: 8px; margin-bottom: 12px; }
+          .head h1 { margin: 0; font-size: 18px; color: #1d4ed8; }
+          .meta { font-size: 11px; color: #475569; text-align: right; }
+          table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+          th, td { border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center; vertical-align: middle; font-size: 11px; }
+          th { background: #1e293b; color: #fff; font-size: 12px; }
+          td.time { background: #f1f5f9; width: 92px; font-size: 10px; }
+          td.empty { color: #94a3b8; }
+          .cls { display: inline-block; background: #1d4ed8; color: #fff; font-weight: 700; font-size: 10px; padding: 2px 6px; border-radius: 5px; margin-bottom: 3px; }
+          .crs { font-weight: 600; font-size: 11px; line-height: 1.25; }
+        </style></head><body>
+        <div class="head">
+          <div><h1>Haftalık Ders Programı (${grp === 'weekend' ? 'Hafta Sonu' : 'Hafta İçi'})</h1>
+          ${pm.schoolName ? `<div style="font-size:12px;font-weight:600;margin-top:2px;">${escapeHtml(pm.schoolName)}</div>` : ''}</div>
+          <div class="meta">${escapeHtml(pm.academicYear || '2026–2027')} Eğitim-Öğretim Yılı${teacherNames ? '<br/>Öğretmen: ' + escapeHtml(teacherNames) : ''}</div>
+        </div>
+        <table><thead><tr><th>Saat</th>${headerRows}</tr></thead><tbody>${bodyRows}</tbody></table>
+        <script>window.onload = () => { window.print(); };<\/script></body></html>`);
+      win.document.close();
+    }
+
+    function exportScheduleAsPng() {
+      const grp = state.schedGroup || 'weekday';
+      const days = grp === 'weekend' ? ['Cumartesi', 'Pazar'] : ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
+      const periods = computePeriodsForGroup(grp);
+      const pm = state.printMeta || {};
+      const accent = state.accentHex || '#1d4ed8';
+      const dpr = 2;
+      const timeW = 120;
+      const colW = days.length <= 2 ? 280 : 185;
+      const rowH = 74;
+      const headerH = 84;
+      const thH = 42;
+      const pad = 24;
+      const W = pad * 2 + timeW + days.length * colW;
+      const H = pad * 2 + headerH + thH + periods.length * rowH + 28;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, W - pad * 2, headerH - 12, 14);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`Haftalık Ders Programı (${grp === 'weekend' ? 'Hafta Sonu' : 'Hafta İçi'})`, pad + 20, pad + 34);
+      ctx.font = '500 13px system-ui, -apple-system, sans-serif';
+      const subParts = [pm.schoolName, `${pm.academicYear || '2026–2027'} Eğitim-Öğretim Yılı`].filter(Boolean);
+      ctx.fillText(subParts.join(' • '), pad + 20, pad + 56);
+
+      const startY = pad + headerH;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(pad, startY, W - pad * 2, thH);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 13px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SAAT', pad + timeW / 2, startY + thH / 2);
+      days.forEach((d, i) => {
+        ctx.fillText(d.toUpperCase(), pad + timeW + i * colW + colW / 2, startY + thH / 2);
+      });
+
+      periods.forEach((p, rIdx) => {
+        const y = startY + thH + rIdx * rowH;
+        ctx.fillStyle = rIdx % 2 === 0 ? '#f8fafc' : '#ffffff';
+        ctx.fillRect(pad, y, W - pad * 2, rowH);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(pad, y, timeW, rowH);
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(pad, y, timeW, rowH);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 13px system-ui, -apple-system, sans-serif';
+        ctx.fillText(`${p.period}. Ders`, pad + timeW / 2, y + rowH / 2 - 9);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 11px system-ui, -apple-system, sans-serif';
+        ctx.fillText(`${p.startStr}–${p.endStr}`, pad + timeW / 2, y + rowH / 2 + 10);
+
+        days.forEach((d, cIdx) => {
+          const x = pad + timeW + cIdx * colW;
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.strokeRect(x, y, colW, rowH);
+          const ent = (state.scheduleEntries[d] || []).find(e => Number(e.period) === p.period);
+          if (!ent || !ent.courseTitle) {
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '500 13px system-ui, sans-serif';
+            ctx.fillText('—', x + colW / 2, y + rowH / 2);
+          } else {
+            const badgeText = String(ent.className || ent.grade || '');
+            ctx.font = 'bold 11px system-ui, sans-serif';
+            const bw = Math.min(colW - 20, Math.max(42, ctx.measureText(badgeText).width + 16));
+            ctx.fillStyle = accent;
+            ctx.beginPath();
+            ctx.roundRect(x + (colW - bw) / 2, y + 12, bw, 20, 6);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(badgeText, x + colW / 2, y + 22);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '600 12px system-ui, sans-serif';
+            let title = String(ent.courseTitle || '');
+            if (title.length > 24) title = title.slice(0, 22) + '…';
+            ctx.fillText(title, x + colW / 2, y + 49);
+          }
+        });
+      });
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 11px system-ui, sans-serif';
+      ctx.fillText('S-Plan Öğretmen Yıllık Plan & Ders Programı Sistemi', pad, H - 12);
+
+      const link = document.createElement('a');
+      link.download = `Haftalik_Ders_Programi_${grp}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Haftalık ders programı görsel olarak indirildi');
+    }
+
     let activeWeekActionsCtx = null;
     function openWeekActionsModal(courseObj, lessonIdx, label, dateRange) {
       activeWeekActionsCtx = { courseObj, lessonIdx, label, dateRange };
@@ -3181,13 +3618,30 @@
     }
 
     let activeNoteCtx = null;
-    function openWeekNoteModal(courseId, lessonIdx, label, dateRange) {
-      activeNoteCtx = { courseId, lessonIdx };
-      const existing = getWeekNote(courseId, lessonIdx);
-      document.getElementById('weekNoteModalTitle').textContent = `${label} — Öğretmen Notu`;
-      document.getElementById('weekNoteModalSub').textContent = dateRange || '';
+    function syncWeekNoteScopeInput() {
+      if (!activeNoteCtx) return;
+      const clsSel = document.getElementById('weekNoteClassSelect');
+      const scope = clsSel ? clsSel.value : '__general__';
+      const existing = scope === '__general__'
+        ? getWeekNote(activeNoteCtx.courseId, activeNoteCtx.lessonIdx)
+        : getClassWeekNote(activeNoteCtx.courseId, scope, activeNoteCtx.lessonIdx);
       document.getElementById('weekNoteInput').value = existing;
       document.getElementById('weekNoteDeleteBtn').classList.toggle('hidden', !existing);
+    }
+    function openWeekNoteModal(courseId, lessonIdx, label, dateRange, preferredClass = '__general__') {
+      activeNoteCtx = { courseId, lessonIdx };
+      document.getElementById('weekNoteModalTitle').textContent = `${label} — Öğretmen Notu`;
+      document.getElementById('weekNoteModalSub').textContent = dateRange || '';
+      const cObj = getActiveCourseObj();
+      const classes = getKnownClassesForCourse(cObj && cObj.id === courseId ? cObj : { id: courseId });
+      if (preferredClass && preferredClass !== '__general__' && !classes.includes(preferredClass)) classes.push(preferredClass);
+      const clsSel = document.getElementById('weekNoteClassSelect');
+      if (clsSel) {
+        clsSel.innerHTML = `<option value="__general__">Genel (Tüm Şubeler)</option>` +
+          classes.map(cl => `<option value="${escapeHtml(cl)}">${escapeHtml(cl)} Şubesi</option>`).join('');
+        clsSel.value = preferredClass && (preferredClass === '__general__' || classes.includes(preferredClass)) ? preferredClass : '__general__';
+      }
+      syncWeekNoteScopeInput();
       const m = document.getElementById('weekNoteModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -3388,10 +3842,12 @@
             <div class="text-[10px] opacity-80 whitespace-nowrap">${s.dateRange}</div>
           </button>`;
         }
+        const evList = getSpecialEventsForWeek(s.lessonIdx);
+        const evDot = evList.length ? `<span class="ml-1 text-[10px]" title="${escapeHtml(evList.map(e => e.title).join(', '))}">📝</span>` : '';
         return `<button type="button" data-slot-idx="${idx}" class="slot-pill snap-start shrink-0 px-3 py-1.5 rounded-xl text-left border transition ${
-          active ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : (isCurrent ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700 hover:border-emerald-500' : 'bg-slate-100/90 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-brand-500')
+          active ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : (isCurrent ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700 hover:border-emerald-500' : (evList.length ? 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-300 dark:border-rose-700 hover:border-rose-500' : 'bg-slate-100/90 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-brand-500'))
         }">
-          <div class="text-[11px] font-bold whitespace-nowrap flex items-center">${s.label}${curDot}</div>
+          <div class="text-[11px] font-bold whitespace-nowrap flex items-center">${s.label}${curDot}${evDot}</div>
           <div class="text-[10px] opacity-80 whitespace-nowrap">${s.dateRange}</div>
         </button>`;
       }).join('');
@@ -3441,17 +3897,63 @@
                 </div>
               </div>
               ${(() => {
+                const evs = getSpecialEventsForWeek(slot.lessonIdx);
+                if (!evs.length) return '';
+                return `<div class="flex flex-wrap items-center gap-1.5">${evs.map(ev => `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 text-[11px] font-bold">
+                    <span>📝 ${escapeHtml(ev.title)}</span>
+                    <button type="button" data-del-ev-week="${slot.lessonIdx}" data-del-ev-id="${escapeHtml(ev.id)}" class="hover:text-rose-900 dark:hover:text-white leading-none" title="Kaldır">×</button>
+                  </span>`).join('')}</div>`;
+              })()}
+              ${(() => {
+                const classes = getKnownClassesForCourse(courseObj);
+                const pills = classes.map(cl => {
+                  const done = isClassWeekDone(courseObj.id, cl, slot.lessonIdx);
+                  const off = getClassOffsetWeeks(courseObj.id, cl);
+                  return `<div class="inline-flex items-center gap-1 rounded-xl border px-2 py-1 text-[11px] font-semibold ${
+                    done ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100/80 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                  }">
+                    <button type="button" data-toggle-done-class="${escapeHtml(cl)}" data-toggle-done-week="${slot.lessonIdx}" class="inline-flex items-center gap-1 hover:opacity-80" title="İşlendi olarak işaretle / kaldır">
+                      <span>${done ? '✓' : '○'}</span>
+                      <span>${escapeHtml(cl)}</span>
+                    </button>
+                    ${off !== 0 ? `<span class="text-[10px] px-1 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200">${off > 0 ? '+' + off : off} hf</span>` : ''}
+                    <button type="button" data-shift-class="${escapeHtml(cl)}" data-shift-delta="1" class="px-1 text-[10px] text-slate-400 hover:text-brand-600" title="Bu şubeyi 1 hafta kaydır">+1</button>
+                    <button type="button" data-class-note-open="${escapeHtml(cl)}" data-class-note-week="${slot.lessonIdx}" class="px-1 text-[10px] text-amber-600 hover:text-amber-700" title="${escapeHtml(cl)} şubesi için not ekle">📝</button>
+                  </div>`;
+                }).join('');
+                return `<div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mr-0.5">Şube Takibi:</span>
+                  ${pills}
+                  <button type="button" data-add-track-class="${slot.lessonIdx}" class="px-2 py-1 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-[11px] font-semibold text-slate-500 hover:border-brand-500 hover:text-brand-600 transition">+ Şube Ekle</button>
+                </div>`;
+              })()}
+              ${(() => {
                 const wNote = getWeekNote(courseObj.id, slot.lessonIdx);
-                return wNote ? `
-                  <div class="p-3 rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 flex items-start justify-between gap-2.5">
+                const classes = getKnownClassesForCourse(courseObj);
+                const cNotes = classes.map(cl => ({ cl, txt: getClassWeekNote(courseObj.id, cl, slot.lessonIdx) })).filter(x => x.txt);
+                let out = '';
+                if (wNote) {
+                  out += `<div class="p-3 rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 flex items-start justify-between gap-2.5">
                     <div class="min-w-0">
                       <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 flex items-center gap-1.5 mb-1">
-                        <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i><span>Öğretmen Notu</span>
+                        <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i><span>Öğretmen Notu (Genel)</span>
                       </div>
                       <div class="text-xs whitespace-pre-line text-amber-950 dark:text-amber-100">${escapeHtml(wNote)}</div>
                     </div>
                     <button type="button" data-week-note="${slot.lessonIdx}" class="week-note-btn shrink-0 px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-[11px] font-semibold hover:bg-amber-200 transition">Düzenle</button>
-                  </div>` : '';
+                  </div>`;
+                }
+                cNotes.forEach(cn => {
+                  out += `<div class="p-2.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/50 flex items-start justify-between gap-2.5">
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-0.5">${escapeHtml(cn.cl)} Şube Notu</div>
+                      <div class="text-xs whitespace-pre-line text-amber-950 dark:text-amber-100">${escapeHtml(cn.txt)}</div>
+                    </div>
+                    <button type="button" data-class-note-open="${escapeHtml(cn.cl)}" data-class-note-week="${slot.lessonIdx}" class="shrink-0 px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-[11px] font-semibold">Düzenle</button>
+                  </div>`;
+                });
+                return out;
               })()}
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
                 ${fields.length === 0 ? `<div class="col-span-full p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
@@ -3491,6 +3993,49 @@
             const lIdx = Number(btn.dataset.weekActions);
             const sl = (state.currentSlots || []).find(x => x.type === 'lesson' && x.lessonIdx === lIdx);
             openWeekActionsModal(courseObj, lIdx, sl ? sl.label : `${lIdx + 1}. Hafta`, sl ? sl.dateRange : '');
+          });
+        });
+        cardBox.querySelectorAll('[data-toggle-done-class]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            toggleClassWeekDone(courseObj.id, btn.dataset.toggleDoneClass, Number(btn.dataset.toggleDoneWeek));
+            savePersisted();
+            renderPlanView();
+            renderHomeScheduleCarousel();
+            bindCoursePickButtons();
+          });
+        });
+        cardBox.querySelectorAll('[data-shift-class]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            shiftClassOffsetWeeks(courseObj.id, btn.dataset.shiftClass, Number(btn.dataset.shiftDelta) || 1);
+            savePersisted();
+            renderPlanView();
+            showToast(`${btn.dataset.shiftClass} şubesi için hafta kaydırması güncellendi`);
+          });
+        });
+        cardBox.querySelectorAll('[data-class-note-open]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const lIdx = Number(btn.dataset.classNoteWeek);
+            const sl = (state.currentSlots || []).find(x => x.type === 'lesson' && x.lessonIdx === lIdx);
+            openWeekNoteModal(courseObj.id, lIdx, sl ? sl.label : `${lIdx + 1}. Hafta`, sl ? sl.dateRange : '', btn.dataset.classNoteOpen);
+          });
+        });
+        cardBox.querySelectorAll('[data-add-track-class]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const name = prompt('Takip etmek istediğiniz şube adını yazın (ör. 6-A):');
+            if (!name || !name.trim()) return;
+            const cl = name.trim();
+            if (!state.classProgress[courseObj.id]) state.classProgress[courseObj.id] = {};
+            if (!state.classProgress[courseObj.id][cl]) state.classProgress[courseObj.id][cl] = { doneWeeks: [], offsetWeeks: 0 };
+            savePersisted();
+            renderPlanView();
+          });
+        });
+        cardBox.querySelectorAll('[data-del-ev-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            removeSpecialEventForWeek(Number(btn.dataset.delEvWeek), btn.dataset.delEvId);
+            savePersisted();
+            renderPlanView();
+            renderHomeHeroCard();
           });
         });
       } else {
@@ -3534,6 +4079,7 @@
     }
 
     function renderAll() {
+      syncBellAlertUI();
       applyAccentColor();
       applyTheme();
       applyFontSize();
@@ -3817,7 +4363,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.33\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.34\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -3861,7 +4407,7 @@
       }
       const sections = {};
       if (selected.includes('plans')) {
-        sections.plans = { customPlans: state.customPlans || {}, weekNotes: state.weekNotes || {} };
+        sections.plans = { customPlans: state.customPlans || {}, weekNotes: state.weekNotes || {}, classProgress: state.classProgress || {}, classNotes: state.classNotes || {}, specialEvents: state.specialEvents || {} };
       }
       if (selected.includes('schedule')) {
         sections.schedule = {
@@ -3904,7 +4450,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.33',
+        version: 'v2.34',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
@@ -3938,6 +4484,15 @@
           state.customPlans = { ...state.customPlans, ...sec.plans.customPlans };
           if (sec.plans.weekNotes && typeof sec.plans.weekNotes === 'object') {
             state.weekNotes = { ...state.weekNotes, ...sec.plans.weekNotes };
+          }
+          if (sec.plans.classProgress && typeof sec.plans.classProgress === 'object') {
+            state.classProgress = { ...state.classProgress, ...sec.plans.classProgress };
+          }
+          if (sec.plans.classNotes && typeof sec.plans.classNotes === 'object') {
+            state.classNotes = { ...state.classNotes, ...sec.plans.classNotes };
+          }
+          if (sec.plans.specialEvents && typeof sec.plans.specialEvents === 'object') {
+            state.specialEvents = { ...state.specialEvents, ...sec.plans.specialEvents };
           }
           Object.keys(remoteFetchState).forEach(k => delete remoteFetchState[k]);
           restoredLabels.push(`Planlar (${Object.keys(sec.plans.customPlans).length})`);
@@ -3999,6 +4554,9 @@
       askConfirm(`Yüklü olan tüm (${cnt}) yıllık planı ve hafta notlarını silmek istediğinize emin misiniz? Dersleriniz, programınız ve ayarlarınız korunur.`, () => {
         state.customPlans = {};
         state.weekNotes = {};
+        state.classProgress = {};
+        state.classNotes = {};
+        state.specialEvents = {};
         Object.keys(remoteFetchState).forEach(k => delete remoteFetchState[k]);
         savePersisted();
         renderAll();
@@ -5275,9 +5833,10 @@
       renderLiveBellStrip();
       renderHomeScheduleCarousel();
       bindCoursePickButtons();
+      checkBellAlerts();
       refreshIcons();
     }
-    setInterval(refreshLiveScheduleViews, 30000);
+    setInterval(refreshLiveScheduleViews, 20000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshLiveScheduleViews(); });
     window.addEventListener('pageshow', refreshLiveScheduleViews);
     window.addEventListener('focus', refreshLiveScheduleViews);
@@ -5312,20 +5871,221 @@
     });
     document.getElementById('weekNoteCloseBtn').addEventListener('click', closeWeekNoteModal);
     document.getElementById('weekNoteCancelBtn').addEventListener('click', closeWeekNoteModal);
+    document.getElementById('weekNoteClassSelect').addEventListener('change', syncWeekNoteScopeInput);
+    document.getElementById('weekNoteAddClassBtn').addEventListener('click', () => {
+      const name = prompt('Şube adı yazın (ör. 6-A):');
+      if (!name || !name.trim()) return;
+      const cl = name.trim();
+      const sel = document.getElementById('weekNoteClassSelect');
+      if (!Array.from(sel.options).some(o => o.value === cl)) {
+        const opt = document.createElement('option');
+        opt.value = cl;
+        opt.textContent = `${cl} Şubesi`;
+        sel.appendChild(opt);
+      }
+      sel.value = cl;
+      syncWeekNoteScopeInput();
+    });
     document.getElementById('weekNoteSaveBtn').addEventListener('click', () => {
       if (!activeNoteCtx) return;
+      const scope = document.getElementById('weekNoteClassSelect').value;
       const val = document.getElementById('weekNoteInput').value;
-      setWeekNote(activeNoteCtx.courseId, activeNoteCtx.lessonIdx, val);
+      if (scope === '__general__') setWeekNote(activeNoteCtx.courseId, activeNoteCtx.lessonIdx, val);
+      else setClassWeekNote(activeNoteCtx.courseId, scope, activeNoteCtx.lessonIdx, val);
+      savePersisted();
       closeWeekNoteModal();
       renderPlanView();
+      renderHomeScheduleCarousel();
+      bindCoursePickButtons();
       showToast(val.trim() ? 'Hafta notu kaydedildi' : 'Hafta notu temizlendi');
     });
     document.getElementById('weekNoteDeleteBtn').addEventListener('click', () => {
       if (!activeNoteCtx) return;
-      setWeekNote(activeNoteCtx.courseId, activeNoteCtx.lessonIdx, '');
+      const scope = document.getElementById('weekNoteClassSelect').value;
+      if (scope === '__general__') setWeekNote(activeNoteCtx.courseId, activeNoteCtx.lessonIdx, '');
+      else setClassWeekNote(activeNoteCtx.courseId, scope, activeNoteCtx.lessonIdx, '');
+      savePersisted();
       closeWeekNoteModal();
       renderPlanView();
+      renderHomeScheduleCarousel();
+      bindCoursePickButtons();
       showToast('Hafta notu silindi');
+    });
+
+    // === Sınav / Önemli Gün Modal İşlemleri ===
+    let activeEventLessonIdx = null;
+    function renderSpecialEventModalList() {
+      const box = document.getElementById('specialEventCurrentList');
+      if (!box || activeEventLessonIdx === null) return;
+      const evs = getSpecialEventsForWeek(activeEventLessonIdx);
+      box.innerHTML = evs.length
+        ? evs.map(ev => `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+            <span class="font-semibold">📝 ${escapeHtml(ev.title)}</span>
+            <button type="button" data-ev-rm="${escapeHtml(ev.id)}" class="text-rose-600 font-bold hover:underline">Sil</button>
+          </div>`).join('')
+        : '<div class="text-[11px] text-slate-400 italic">Bu haftaya henüz sınav veya önemli gün eklenmedi.</div>';
+      box.querySelectorAll('[data-ev-rm]').forEach(b => {
+        b.addEventListener('click', () => {
+          removeSpecialEventForWeek(activeEventLessonIdx, b.dataset.evRm);
+          savePersisted();
+          renderSpecialEventModalList();
+          renderPlanView();
+          renderHomeHeroCard();
+        });
+      });
+    }
+    function openSpecialEventModal(lessonIdx, label, dateRange) {
+      activeEventLessonIdx = lessonIdx;
+      document.getElementById('specialEventModalTitle').textContent = `${label} — Sınav / Önemli Gün`;
+      document.getElementById('specialEventModalSub').textContent = dateRange || '';
+      document.getElementById('specialEventTitleInput').value = '';
+      renderSpecialEventModalList();
+      const m = document.getElementById('specialEventModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      refreshIcons();
+    }
+    function closeSpecialEventModal() {
+      activeEventLessonIdx = null;
+      const m = document.getElementById('specialEventModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    document.getElementById('specialEventCloseBtn').addEventListener('click', closeSpecialEventModal);
+    document.getElementById('specialEventModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeSpecialEventModal(); });
+    document.querySelectorAll('.ev-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (activeEventLessonIdx === null) return;
+        addSpecialEventForWeek(activeEventLessonIdx, btn.dataset.evPreset, btn.dataset.evKind);
+        savePersisted();
+        renderSpecialEventModalList();
+        renderPlanView();
+        renderHomeHeroCard();
+        showToast('Önemli gün eklendi');
+      });
+    });
+    document.getElementById('specialEventAddBtn').addEventListener('click', () => {
+      if (activeEventLessonIdx === null) return;
+      const inp = document.getElementById('specialEventTitleInput');
+      const val = (inp.value || '').trim();
+      if (!val) { showToast('Lütfen bir başlık yazın'); return; }
+      addSpecialEventForWeek(activeEventLessonIdx, val, 'other');
+      inp.value = '';
+      savePersisted();
+      renderSpecialEventModalList();
+      renderPlanView();
+      renderHomeHeroCard();
+      showToast('Önemli gün eklendi');
+    });
+    document.getElementById('openSpecialEventBtn').addEventListener('click', () => {
+      const slots = state.currentSlots || [];
+      const cur = slots[state.activeSlotIdx];
+      const target = (cur && cur.type === 'lesson') ? cur : slots.find(s => s.type === 'lesson');
+      if (!target) { showToast('Önce bir plan haftası seçin'); return; }
+      openSpecialEventModal(target.lessonIdx, target.label, target.dateRange);
+    });
+    document.getElementById('waEventBtn').addEventListener('click', () => {
+      if (!activeWeekActionsCtx) return;
+      const { lessonIdx, label, dateRange } = activeWeekActionsCtx;
+      closeWeekActionsModal();
+      openSpecialEventModal(lessonIdx, label, dateRange);
+    });
+
+    // === Plan İçinde Arama ===
+    function runPlanContentSearch() {
+      const inp = document.getElementById('planContentSearch');
+      const clr = document.getElementById('clearPlanContentSearchBtn');
+      const resBox = document.getElementById('planSearchResults');
+      if (!inp || !resBox) return;
+      const q = (inp.value || '').trim();
+      state.planSearchQuery = q;
+      if (clr) clr.classList.toggle('hidden', !q);
+      if (!q) { resBox.classList.add('hidden'); resBox.innerHTML = ''; return; }
+      const nq = normTr(q);
+      const courseObj = getActiveCourseObj();
+      const slots = state.currentSlots || [];
+      const matches = [];
+      slots.forEach((s, slotIdx) => {
+        if (s.type !== 'lesson') return;
+        const fieldsText = Object.values(s.data || {}).join(' ');
+        const noteText = getWeekNote(courseObj.id, s.lessonIdx);
+        const clsNotes = getKnownClassesForCourse(courseObj).map(cl => getClassWeekNote(courseObj.id, cl, s.lessonIdx)).join(' ');
+        const full = `${s.label} ${s.dateRange} ${fieldsText} ${noteText} ${clsNotes}`;
+        if (normTr(full).includes(nq)) {
+          const preview = (s.data && (s.data['KONU'] || s.data['ÜNİTE / TEMA'] || s.data['ÖĞRENME ÇIKTILARI'])) || '';
+          matches.push({ slotIdx, label: s.label, preview: String(preview).slice(0, 48) });
+        }
+      });
+      resBox.classList.remove('hidden');
+      if (!matches.length) {
+        resBox.innerHTML = `<div class="text-[11px] text-slate-500 dark:text-slate-400">“${escapeHtml(q)}” için planda eşleşme bulunamadı.</div>`;
+        return;
+      }
+      resBox.innerHTML = `<div class="text-[11px] font-semibold text-brand-600 dark:text-brand-100">${matches.length} hafta eşleşti (atlamak için dokunun):</div>
+        <div class="flex flex-wrap gap-1.5">${matches.slice(0, 12).map(m => `
+          <button type="button" data-jump-slot="${m.slotIdx}" class="px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-900/30 border border-brand-200 dark:border-brand-700 text-brand-700 dark:text-brand-100 text-[11px] font-semibold hover:bg-brand-100 transition text-left">
+            ${escapeHtml(m.label)}${m.preview ? `: <span class="font-normal opacity-80">${escapeHtml(m.preview)}...</span>` : ''}
+          </button>`).join('')}</div>`;
+      resBox.querySelectorAll('[data-jump-slot]').forEach(b => {
+        b.addEventListener('click', () => {
+          const sIdx = Number(b.dataset.jumpSlot);
+          if (state.viewMode !== 'card') {
+            state.viewMode = 'card';
+            renderPlanView();
+          }
+          scrollToSlide(sIdx);
+        });
+      });
+    }
+    document.getElementById('planContentSearch').addEventListener('input', runPlanContentSearch);
+    document.getElementById('clearPlanContentSearchBtn').addEventListener('click', () => {
+      document.getElementById('planContentSearch').value = '';
+      runPlanContentSearch();
+    });
+
+    // === Zil Bildirim Ayarları & Program PDF/PNG İndirme ===
+    document.getElementById('exportSchedPdfBtn').addEventListener('click', exportScheduleAsPdf);
+    document.getElementById('exportSchedPngBtn').addEventListener('click', exportScheduleAsPng);
+    document.getElementById('toggleBellAlertBtn').addEventListener('click', () => {
+      state.bellAlerts.enabled = !state.bellAlerts.enabled;
+      savePersisted();
+      syncBellAlertUI();
+      if (state.bellAlerts.enabled) {
+        playBellChime();
+        showToast(`Ders/teneffüs uyarısı açıldı (${state.bellAlerts.minutesBefore} dk kala)`);
+      } else {
+        showToast('Ders/teneffüs uyarısı kapatıldı');
+      }
+    });
+    document.getElementById('bellAlertEnabledChk').addEventListener('change', e => {
+      state.bellAlerts.enabled = e.target.checked;
+      savePersisted();
+      syncBellAlertUI();
+    });
+    document.getElementById('bellAlertSoundChk').addEventListener('change', e => {
+      state.bellAlerts.sound = e.target.checked;
+      savePersisted();
+    });
+    document.getElementById('bellAlertNotifyChk').addEventListener('change', async e => {
+      if (e.target.checked && typeof Notification !== 'undefined' && Notification.permission !== 'granted') {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          e.target.checked = false;
+          showToast('Tarayıcı bildirim izni verilmedi');
+          return;
+        }
+      }
+      state.bellAlerts.notify = e.target.checked;
+      savePersisted();
+    });
+    document.getElementById('bellAlertMinutesSel').addEventListener('change', e => {
+      state.bellAlerts.minutesBefore = Number(e.target.value) || 3;
+      savePersisted();
+      syncBellAlertUI();
+    });
+    document.getElementById('testBellSoundBtn').addEventListener('click', () => {
+      playBellChime();
+      showToast('Zil sesi çalındı');
     });
     document.getElementById('weekEditCloseBtn').addEventListener('click', closeWeekEditModal);
     document.getElementById('weekEditCancelBtn').addEventListener('click', closeWeekEditModal);
