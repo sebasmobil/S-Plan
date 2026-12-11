@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.44 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.46 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -218,7 +218,7 @@
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950 border-b border-slate-300/80 dark:border-slate-800" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-950 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.44</span>
+      <span>v2.46</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -697,7 +697,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.44
+        S-Plan • v2.46
       </div>
     </section>
   </main>
@@ -907,7 +907,7 @@
                 Sunucudaki Planları Tara &amp; Eşleştir
               </h4>
               <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
-                GitHub sunucusundaki tüm dosyaları tarar; eşleşenleri, ismi uyuşmayanları (yanlış link/ad) ve eksik dersleri listeler.
+                Sunucudaki planları tarar; sınıf veya ders seçerek tek seferde toplu indirebilir, eşleşmeyenleri görebilirsiniz.
               </p>
             </div>
             <button id="scanServerPlansBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition">
@@ -1455,7 +1455,7 @@
 
   <script>
     /*!
-     * S-Plan v2.44 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.46 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -2983,29 +2983,29 @@
       const stopWords = new Set(['ve', 'ile', 'dersi', 'secmeli', 'seçmeli', 'sinif', 'sınıf']);
       const titleTokens = nTitle.split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 1 && !stopWords.has(w));
 
-      const gradeFiltered = files.filter(f => {
-        if (!gNum) return true;
-        const p = f.norm;
-        return p.includes(`${gNum}. sinif`) || p.includes(`${gNum}. sınıf`) || p.includes(`${gNum} sinif`) || p.includes(`${gNum} sınıf`) || p.includes(`/${gNum}/`) || p.startsWith(`${gNum}/`);
-      });
-      const pool = gradeFiltered.length ? gradeFiltered : files;
+      const gradeRe = gNum ? new RegExp(`(^|[^0-9])${gNum}\\s*\\.?\\s*s[ıi]n[ıi]f([^0-9]|$)|(^|/)${gNum}/`, 'i') : null;
+      const pool = gradeRe ? files.filter(f => gradeRe.test(f.norm)) : files;
+      if (!pool.length) return null;
 
       let best = null;
       let bestScore = 0;
       pool.forEach(f => {
         const fnClean = normTr(f.baseName).replace(/^\d+\s*\.?\s*s[ıi]n[ıi]f\s*/i, '').trim();
         if (!fnClean) return;
+        const fnTokens = fnClean.split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 1 && !stopWords.has(w));
         let score = 0;
         if (fnClean === nTitle) score = 100;
-        else if (fnClean.includes(nTitle) || nTitle.includes(fnClean)) score = 80;
-        else if (titleTokens.length) {
-          const hits = titleTokens.filter(tk => fnClean.includes(tk)).length;
-          if (hits === titleTokens.length) score = 70;
-          else if (hits >= Math.max(1, Math.ceil(titleTokens.length * 0.6))) score = 40 + hits * 10;
+        else if (fnClean.includes(nTitle) || (nTitle.includes(fnClean) && fnTokens.length >= Math.max(1, titleTokens.length - 1))) score = 85;
+        else if (titleTokens.length && fnTokens.length) {
+          const allTitleInFile = titleTokens.every(tk => fnTokens.includes(tk));
+          const allFileInTitle = fnTokens.every(tk => titleTokens.includes(tk));
+          if (allTitleInFile && allFileInTitle) score = 95;
+          else if (allTitleInFile) score = 75;
+          else if (allFileInTitle && fnTokens.length >= 2) score = 70;
         }
         if (score > bestScore) { bestScore = score; best = f; }
       });
-      return bestScore >= 50 ? best : null;
+      return bestScore >= 70 ? best : null;
     }
 
     async function fetchCoursePlanFromServer(courseObj, isManual = false) {
@@ -4893,7 +4893,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.44\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.46\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -4980,7 +4980,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.44',
+        version: 'v2.46',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
@@ -6108,12 +6108,16 @@
       const zip = new JSZip();
       const catalogOut = {};
       convertedBatchResults.forEach(item => {
-        const g = item.targetGrade;
+        const g = String(item.targetGrade || '').normalize('NFC').trim();
         const cid = item.targetCourseId === '__new__' ? normalizeCourseId(`${g} ${item.title}`) : item.targetCourseId;
-        const fPath = `${g}/${g} ${item.title}.json`;
+        const catObj = item.targetCourseId !== '__new__'
+          ? (SEED_DATA.catalog[g] || []).find(c => c.id === item.targetCourseId)
+          : null;
+        const exactTitle = String(catObj ? catObj.title : item.title).normalize('NFC').trim();
+        const fPath = `${g}/${g} ${exactTitle}.json`;
         if (!catalogOut[g]) catalogOut[g] = [];
-        catalogOut[g].push({ id: cid, title: item.title, file: fPath });
-        zip.file(fPath, JSON.stringify({ sinif: g, ders: item.title, headers: item.payload.headers, weeks: item.payload.weeks }, null, 2));
+        catalogOut[g].push({ id: cid, title: exactTitle, file: fPath });
+        zip.file(fPath, JSON.stringify({ sinif: g, ders: exactTitle, headers: item.payload.headers, weeks: item.payload.weeks }, null, 2));
       });
       zip.file('catalog.json', JSON.stringify(catalogOut, null, 2));
       const blob = await zip.generateAsync({ type: 'blob' });
@@ -6347,8 +6351,22 @@
     document.getElementById('settingsOpenSrvBtn').addEventListener('click', openSrvModal);
     document.getElementById('closeServerModal').addEventListener('click', () => { srvModal.classList.add('hidden'); srvModal.classList.remove('flex'); });
 
-    let activeAuditTab = 'unmatched';
+    let activeAuditTab = 'matched';
     let lastAuditData = null;
+    let auditGradeFilter = 'ALL';
+    let auditSearchQuery = '';
+    const selectedServerCourseIds = new Set();
+
+    function getFilteredMatchedItems() {
+      if (!lastAuditData) return [];
+      const nq = normTr(auditSearchQuery);
+      return lastAuditData.matched.filter(m => {
+        if (auditGradeFilter !== 'ALL' && m.course.grade !== auditGradeFilter) return false;
+        if (nq && !normTr(`${m.course.grade} ${m.course.title} ${m.file.rel}`).includes(nq)) return false;
+        return true;
+      });
+    }
+
     function renderServerAuditResults() {
       const box = document.getElementById('serverAuditResults');
       if (!box || !lastAuditData) return;
@@ -6356,13 +6374,51 @@
       const { matched, unmatchedFiles, missingCourses } = lastAuditData;
       const tabsHtml = `
         <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-audit-tab="matched" class="audit-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${activeAuditTab === 'matched' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'}">✓ İndirilebilir (${matched.length})</button>
           <button type="button" data-audit-tab="unmatched" class="audit-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${activeAuditTab === 'unmatched' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'}">⚠️ Eşleşmeyen (${unmatchedFiles.length})</button>
           <button type="button" data-audit-tab="missing" class="audit-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${activeAuditTab === 'missing' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'}">✗ Sunucuda Yok (${missingCourses.length})</button>
-          <button type="button" data-audit-tab="matched" class="audit-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${activeAuditTab === 'matched' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'}">✓ Eşleşen (${matched.length})</button>
         </div>`;
 
       let listHtml = '';
-      if (activeAuditTab === 'unmatched') {
+      if (activeAuditTab === 'matched') {
+        const grades = Array.from(new Set(matched.map(m => m.course.grade)));
+        const filtered = getFilteredMatchedItems();
+        const gradeOpts = `<option value="ALL">Tüm Sınıflar (${matched.length})</option>` +
+          grades.map(g => `<option value="${escapeHtml(g)}" ${auditGradeFilter === g ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('');
+        listHtml = `
+          <div class="space-y-2">
+            <div class="grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-1.5">
+              <select id="auditGradeFilterSel" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[11px] font-semibold">${gradeOpts}</select>
+              <input id="auditSearchInput" type="search" value="${escapeHtml(auditSearchQuery)}" placeholder="Ders ara (ör. Fen, Türkçe)..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[11px]" />
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="auditSelectVisibleBtn" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[10px] font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Görünenleri Seç (${filtered.length})</button>
+              <button type="button" id="auditSelectNewOnlyBtn" class="px-2 py-1 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">Yalnızca İndirilmemişleri Seç</button>
+              <button type="button" id="auditClearSelBtn" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[10px] font-semibold">Temizle</button>
+            </div>
+            <div class="max-h-52 overflow-y-auto space-y-1 pr-1">
+              ${filtered.length ? filtered.map(m => {
+                const cid = m.course.id;
+                const checked = selectedServerCourseIds.has(cid);
+                const alreadyLoaded = Boolean(state.customPlans && state.customPlans[cid]);
+                return `<label class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border ${checked ? 'border-brand-500 ring-1 ring-brand-500/30' : 'border-slate-200 dark:border-slate-700'} flex items-center justify-between gap-2 text-[11px] cursor-pointer">
+                  <span class="flex items-center gap-2 min-w-0">
+                    <input type="checkbox" data-srv-cid="${escapeHtml(cid)}" ${checked ? 'checked' : ''} class="srv-plan-chk rounded border-slate-300 text-brand-600 focus:ring-brand-500 shrink-0" />
+                    <span class="font-semibold truncate">${escapeHtml(m.course.grade)} • ${escapeHtml(m.course.title)}</span>
+                  </span>
+                  <span class="text-[10px] shrink-0 font-semibold ${alreadyLoaded ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">${alreadyLoaded ? '✓ Yüklü' : 'Sunucuda'}</span>
+                </label>`;
+              }).join('') : '<div class="text-[11px] text-slate-500 py-2">Filtreye uyan ders bulunamadı.</div>'}
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span id="auditSelectedCountLbl" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">${selectedServerCourseIds.size} ders seçildi</span>
+              <button type="button" id="downloadSelectedServerBtn" ${selectedServerCourseIds.size === 0 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="cloud-download" class="w-4 h-4"></i>
+                <span>Seçilenleri İndir (${selectedServerCourseIds.size})</span>
+              </button>
+            </div>
+          </div>`;
+      } else if (activeAuditTab === 'unmatched') {
         listHtml = unmatchedFiles.length
           ? `<div class="max-h-56 overflow-y-auto space-y-1.5 pr-1">${unmatchedFiles.map((f, idx) => `
               <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/70 flex flex-wrap items-center justify-between gap-2">
@@ -6373,7 +6429,7 @@
                 <button type="button" data-bind-file-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[10px] font-semibold shrink-0">Aktif Derse İndir</button>
               </div>`).join('')}</div>`
           : '<div class="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">Harika! Sunucudaki tüm JSON dosyaları katalogla eşleşiyor.</div>';
-      } else if (activeAuditTab === 'missing') {
+      } else {
         listHtml = missingCourses.length
           ? `<div class="max-h-56 overflow-y-auto space-y-1 pr-1">${missingCourses.map(c => `
               <div class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 text-[11px]">
@@ -6381,20 +6437,94 @@
                 <span class="text-[10px] text-slate-400 font-mono truncate max-w-[160px]">${escapeHtml(c.grade + '/' + c.grade + ' ' + c.title + '.json')}</span>
               </div>`).join('')}</div>`
           : '<div class="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">Tüm dersler sunucuda mevcut!</div>';
-      } else {
-        listHtml = matched.length
-          ? `<div class="max-h-56 overflow-y-auto space-y-1 pr-1">${matched.map(m => `
-              <div class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-between gap-2 text-[11px]">
-                <span class="font-semibold truncate">${escapeHtml(m.course.grade)} • ${escapeHtml(m.course.title)}</span>
-                <span class="text-[10px] text-emerald-700 dark:text-emerald-300 truncate max-w-[170px]">${escapeHtml(m.file.rel)}</span>
-              </div>`).join('')}</div>`
-          : '<div class="text-[11px] text-slate-500">Eşleşen dosya bulunamadı.</div>';
       }
 
       box.innerHTML = tabsHtml + listHtml;
+      refreshIcons();
+
       box.querySelectorAll('.audit-tab-btn').forEach(b => {
         b.addEventListener('click', () => { activeAuditTab = b.dataset.auditTab; renderServerAuditResults(); });
       });
+
+      const gSel = document.getElementById('auditGradeFilterSel');
+      if (gSel) gSel.addEventListener('change', e => { auditGradeFilter = e.target.value; renderServerAuditResults(); });
+      const sInp = document.getElementById('auditSearchInput');
+      if (sInp) {
+        sInp.addEventListener('input', e => {
+          auditSearchQuery = e.target.value;
+          const pos = sInp.selectionStart;
+          renderServerAuditResults();
+          const nextInp = document.getElementById('auditSearchInput');
+          if (nextInp) { nextInp.focus(); try { nextInp.setSelectionRange(pos, pos); } catch (err) {} }
+        });
+      }
+      box.querySelectorAll('.srv-plan-chk').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const cid = chk.dataset.srvCid;
+          if (chk.checked) selectedServerCourseIds.add(cid);
+          else selectedServerCourseIds.delete(cid);
+          renderServerAuditResults();
+        });
+      });
+      const selVisBtn = document.getElementById('auditSelectVisibleBtn');
+      if (selVisBtn) selVisBtn.addEventListener('click', () => {
+        getFilteredMatchedItems().forEach(m => selectedServerCourseIds.add(m.course.id));
+        renderServerAuditResults();
+      });
+      const selNewBtn = document.getElementById('auditSelectNewOnlyBtn');
+      if (selNewBtn) selNewBtn.addEventListener('click', () => {
+        getFilteredMatchedItems().forEach(m => {
+          if (!state.customPlans || !state.customPlans[m.course.id]) selectedServerCourseIds.add(m.course.id);
+        });
+        renderServerAuditResults();
+      });
+      const clrBtn = document.getElementById('auditClearSelBtn');
+      if (clrBtn) clrBtn.addEventListener('click', () => {
+        selectedServerCourseIds.clear();
+        renderServerAuditResults();
+      });
+
+      const dlBtn = document.getElementById('downloadSelectedServerBtn');
+      if (dlBtn) {
+        dlBtn.addEventListener('click', async () => {
+          const targets = matched.filter(m => selectedServerCourseIds.has(m.course.id));
+          if (!targets.length) return;
+          const stEl = document.getElementById('serverAuditStatus');
+          const base = (state.serverBaseUrl || '').trim().replace(/\/+$/, '') + '/';
+          dlBtn.disabled = true;
+          let okCount = 0;
+          let failCount = 0;
+          for (let i = 0; i < targets.length; i++) {
+            const m = targets[i];
+            if (stEl) stEl.textContent = `İndiriliyor: ${i + 1} / ${targets.length} (${m.course.grade} ${m.course.title})...`;
+            const url = base + m.file.rel.split('/').map(seg => encodeURIComponent(seg)).join('/');
+            try {
+              const resp = await fetch(url, { cache: 'no-cache' });
+              if (resp.ok) {
+                const json = await resp.json();
+                const norm = parseRemotePlanJson(json);
+                if (norm && norm.weeks && norm.weeks.length) {
+                  state.customPlans[m.course.id] = norm;
+                  remoteFetchState[m.course.id] = 'done';
+                  okCount++;
+                  continue;
+                }
+              }
+              failCount++;
+            } catch (e) {
+              failCount++;
+            }
+          }
+          savePersisted();
+          syncSlotToCurrentWeek();
+          renderAll();
+          selectedServerCourseIds.clear();
+          if (stEl) stEl.textContent = `Toplu indirme tamamlandı: ${okCount} plan indirildi${failCount ? `, ${failCount} başarısız` : ''}.`;
+          renderServerAuditResults();
+          showToast(`${okCount} plan sunucudan indirildi!`);
+        });
+      }
+
       box.querySelectorAll('[data-bind-file-idx]').forEach(b => {
         b.addEventListener('click', async () => {
           const f = unmatchedFiles[Number(b.dataset.bindFileIdx)];
@@ -6453,8 +6583,9 @@
       });
       const unmatchedFiles = tree.files.filter(f => !usedPaths.has(f.path));
       lastAuditData = { matched, unmatchedFiles, missingCourses };
-      stEl.textContent = `Toplam ${tree.files.length} JSON bulundu: ${matched.length} eşleşti, ${unmatchedFiles.length} eşleşmeyen dosya, ${missingCourses.length} eksik ders.`;
-      activeAuditTab = unmatchedFiles.length ? 'unmatched' : 'matched';
+      selectedServerCourseIds.clear();
+      stEl.textContent = `Toplam ${tree.files.length} JSON bulundu: ${matched.length} indirilebilir, ${unmatchedFiles.length} eşleşmeyen, ${missingCourses.length} eksik.`;
+      activeAuditTab = 'matched';
       renderServerAuditResults();
     });
 
