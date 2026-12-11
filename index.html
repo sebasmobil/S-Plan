@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.42 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.43 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -218,7 +218,7 @@
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950 border-b border-slate-300/80 dark:border-slate-800" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-950 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.42</span>
+      <span>v2.43</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -697,7 +697,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.42
+        S-Plan • v2.43
       </div>
     </section>
   </main>
@@ -896,6 +896,27 @@
               </button>
             </div>
           </div>
+        </div>
+
+        <!-- Sunucu Plan Tarama & Eşleştirme -->
+        <div id="serverAuditCard" class="p-3.5 rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/50 dark:bg-amber-950/20 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-amber-800 dark:text-amber-200 flex items-center gap-1.5">
+                <i data-lucide="radar" class="w-4 h-4"></i>
+                Sunucudaki Planları Tara &amp; Eşleştir
+              </h4>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
+                GitHub sunucusundaki tüm dosyaları tarar; eşleşenleri, ismi uyuşmayanları (yanlış link/ad) ve eksik dersleri listeler.
+              </p>
+            </div>
+            <button id="scanServerPlansBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition">
+              <i data-lucide="search-check" class="w-3.5 h-3.5"></i>
+              <span>Sunucuyu Tara</span>
+            </button>
+          </div>
+          <div id="serverAuditStatus" class="hidden text-[11px] font-semibold text-slate-600 dark:text-slate-300"></div>
+          <div id="serverAuditResults" class="hidden space-y-2.5"></div>
         </div>
 
         <div>
@@ -1434,7 +1455,7 @@
 
   <script>
     /*!
-     * S-Plan v2.42 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.43 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -2906,6 +2927,52 @@
       return null;
     }
 
+    let serverTreeCache = null;
+    function parseGithubPagesInfo(baseUrl) {
+      const m = String(baseUrl || '').trim().match(/^https?:\/\/([^.]+)\.github\.io\/([^/]+)(?:\/(.*))?$/i);
+      if (!m) return null;
+      const owner = m[1];
+      const repo = m[2];
+      const subpath = (m[3] || '').replace(/^\/+|\/+$/g, '');
+      return { owner, repo, subpath };
+    }
+    async function fetchServerTreeCache(force = false) {
+      if (serverTreeCache && !force) return serverTreeCache;
+      const info = parseGithubPagesInfo(state.serverBaseUrl);
+      if (!info) return null;
+      const branches = ['main', 'master'];
+      for (const br of branches) {
+        try {
+          const res = await fetch(`https://api.github.com/repos/${info.owner}/${info.repo}/git/trees/${br}?recursive=1`, { cache: 'no-cache' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (!data || !Array.isArray(data.tree)) continue;
+          const prefix = info.subpath ? info.subpath + '/' : '';
+          const files = data.tree
+            .filter(item => item.type === 'blob' && (!prefix || item.path.startsWith(prefix)) && /\.json$/i.test(item.path))
+            .map(item => {
+              const rel = prefix ? item.path.slice(prefix.length) : item.path;
+              const baseName = rel.split('/').pop().replace(/\.json$/i, '');
+              return { path: item.path, rel, baseName, norm: normTr(rel) };
+            });
+          serverTreeCache = { info, branch: br, files };
+          return serverTreeCache;
+        } catch (e) {}
+      }
+      return null;
+    }
+    function buildCandidateRelPathsForCourse(grade, title) {
+      const titlesToTry = [title];
+      if (title === 'Bilişim Teknolojileri ve Yazılım') titlesToTry.push('Bilişim Teknolojileri');
+      const rels = [];
+      titlesToTry.forEach(tt => {
+        if (grade) rels.push(`${grade}/${grade} ${tt}.json`);
+        if (grade) rels.push(`${grade} ${tt}.json`);
+        if (grade) rels.push(`${grade}/${tt}.json`);
+      });
+      return rels;
+    }
+
     async function fetchCoursePlanFromServer(courseObj, isManual = false) {
       if (!courseObj || !courseObj.id) return;
       const baseRaw = (state.serverBaseUrl || '').trim();
@@ -2921,33 +2988,52 @@
       const base = baseRaw.endsWith('/') ? baseRaw : baseRaw + '/';
       const g = courseObj.grade || '';
       const t = courseObj.title || '';
-      const titlesToTry = [t];
-      if (t === 'Bilişim Teknolojileri ve Yazılım') titlesToTry.push('Bilişim Teknolojileri');
+      const candidates = buildCandidateRelPathsForCourse(g, t).map(rel =>
+        base + rel.split('/').map(seg => encodeURIComponent(seg)).join('/')
+      );
 
-      const candidates = [];
-      titlesToTry.forEach(tt => {
-        if (g) candidates.push(`${base}${encodeURIComponent(g)}/${encodeURIComponent(g + ' ' + tt + '.json')}`);
-        if (g) candidates.push(`${base}${encodeURIComponent(g + ' ' + tt + '.json')}`);
-        if (g) candidates.push(`${base}${encodeURIComponent(g)}/${encodeURIComponent(tt + '.json')}`);
-      });
+      // Eğer tam eşleşme 404 verirse GitHub ağacından bulanık eşleşme dene
+      async function tryFetchUrl(url) {
+        const resp = await fetch(url, { cache: 'no-cache' });
+        if (!resp.ok) return false;
+        const json = await resp.json();
+        const norm = parseRemotePlanJson(json);
+        if (norm && norm.weeks && norm.weeks.length) {
+          state.customPlans[cid] = norm;
+          remoteFetchState[cid] = 'done';
+          savePersisted();
+          if (getActiveCourseObj().id === cid) syncSlotToCurrentWeek();
+          renderAll();
+          if (isManual) showToast(`${courseObj.grade} ${courseObj.title} sunucudan indirildi!`);
+          return true;
+        }
+        return false;
+      }
 
       for (const url of candidates) {
         try {
-          const resp = await fetch(url, { cache: 'no-cache' });
-          if (!resp.ok) continue;
-          const json = await resp.json();
-          const norm = parseRemotePlanJson(json);
-          if (norm && norm.weeks && norm.weeks.length) {
-            state.customPlans[cid] = norm;
-            remoteFetchState[cid] = 'done';
-            savePersisted();
-            if (getActiveCourseObj().id === cid) syncSlotToCurrentWeek();
-            renderAll();
-            if (isManual) showToast(`${courseObj.grade} ${courseObj.title} sunucudan indirildi!`);
-            return;
-          }
+          if (await tryFetchUrl(url)) return;
         } catch (e) {}
       }
+
+      try {
+        const tree = await fetchServerTreeCache(false);
+        if (tree && tree.files.length) {
+          const gNum = (g.match(/\d+/) || [''])[0];
+          const nTitle = normTr(t);
+          const fuzzy = tree.files.find(f => {
+            const fn = normTr(f.baseName);
+            const pathN = f.norm;
+            const hasGrade = gNum ? (pathN.includes(`${gNum}. sinif`) || pathN.includes(`${gNum} sinif`) || pathN.includes(`${gNum}-`) || pathN.includes(`/${gNum}/`)) : true;
+            return hasGrade && fn.includes(nTitle);
+          });
+          if (fuzzy) {
+            const fUrl = base + fuzzy.rel.split('/').map(seg => encodeURIComponent(seg)).join('/');
+            if (await tryFetchUrl(fUrl)) return;
+          }
+        }
+      } catch (e) {}
+
       remoteFetchState[cid] = 'failed';
       renderAll();
       if (isManual) showToast('Sunucuda bu derse ait JSON dosyası bulunamadı');
@@ -4773,7 +4859,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.42\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.43\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -4860,7 +4946,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.42',
+        version: 'v2.43',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
@@ -6226,6 +6312,117 @@
     }
     document.getElementById('settingsOpenSrvBtn').addEventListener('click', openSrvModal);
     document.getElementById('closeServerModal').addEventListener('click', () => { srvModal.classList.add('hidden'); srvModal.classList.remove('flex'); });
+
+    let activeAuditTab = 'unmatched';
+    let lastAuditData = null;
+    function renderServerAuditResults() {
+      const box = document.getElementById('serverAuditResults');
+      if (!box || !lastAuditData) return;
+      box.classList.remove('hidden');
+      const { matched, unmatchedFiles, missingCourses } = lastAuditData;
+      const tabsHtml = `
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-audit-tab="unmatched" class="audit-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${activeAuditTab === 'unmatched' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'}">⚠️ Eşleşmeyen (${unmatchedFiles.length})</button>
+          <button type="button" data-audit-tab="missing" class="audit-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${activeAuditTab === 'missing' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'}">✗ Sunucuda Yok (${missingCourses.length})</button>
+          <button type="button" data-audit-tab="matched" class="audit-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${activeAuditTab === 'matched' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'}">✓ Eşleşen (${matched.length})</button>
+        </div>`;
+
+      let listHtml = '';
+      if (activeAuditTab === 'unmatched') {
+        listHtml = unmatchedFiles.length
+          ? `<div class="max-h-56 overflow-y-auto space-y-1.5 pr-1">${unmatchedFiles.map((f, idx) => `
+              <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/70 flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="font-semibold text-[11px] break-all text-slate-800 dark:text-slate-100">${escapeHtml(f.rel)}</div>
+                  <div class="text-[10px] text-slate-500">Dosya adı katalogdaki hiçbir dersle birebir eşleşmedi.</div>
+                </div>
+                <button type="button" data-bind-file-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[10px] font-semibold shrink-0">Aktif Derse İndir</button>
+              </div>`).join('')}</div>`
+          : '<div class="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">Harika! Sunucudaki tüm JSON dosyaları katalogla eşleşiyor.</div>';
+      } else if (activeAuditTab === 'missing') {
+        listHtml = missingCourses.length
+          ? `<div class="max-h-56 overflow-y-auto space-y-1 pr-1">${missingCourses.map(c => `
+              <div class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 text-[11px]">
+                <span class="font-semibold">${escapeHtml(c.grade)} • ${escapeHtml(c.title)}</span>
+                <span class="text-[10px] text-slate-400 font-mono truncate max-w-[160px]">${escapeHtml(c.grade + '/' + c.grade + ' ' + c.title + '.json')}</span>
+              </div>`).join('')}</div>`
+          : '<div class="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold">Tüm dersler sunucuda mevcut!</div>';
+      } else {
+        listHtml = matched.length
+          ? `<div class="max-h-56 overflow-y-auto space-y-1 pr-1">${matched.map(m => `
+              <div class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-between gap-2 text-[11px]">
+                <span class="font-semibold truncate">${escapeHtml(m.course.grade)} • ${escapeHtml(m.course.title)}</span>
+                <span class="text-[10px] text-emerald-700 dark:text-emerald-300 truncate max-w-[170px]">${escapeHtml(m.file.rel)}</span>
+              </div>`).join('')}</div>`
+          : '<div class="text-[11px] text-slate-500">Eşleşen dosya bulunamadı.</div>';
+      }
+
+      box.innerHTML = tabsHtml + listHtml;
+      box.querySelectorAll('.audit-tab-btn').forEach(b => {
+        b.addEventListener('click', () => { activeAuditTab = b.dataset.auditTab; renderServerAuditResults(); });
+      });
+      box.querySelectorAll('[data-bind-file-idx]').forEach(b => {
+        b.addEventListener('click', async () => {
+          const f = unmatchedFiles[Number(b.dataset.bindFileIdx)];
+          if (!f) return;
+          const base = (state.serverBaseUrl || '').trim().replace(/\/+$/, '') + '/';
+          const url = base + f.rel.split('/').map(seg => encodeURIComponent(seg)).join('/');
+          try {
+            const resp = await fetch(url, { cache: 'no-cache' });
+            if (!resp.ok) { showToast('Dosya indirilemedi'); return; }
+            const json = await resp.json();
+            const norm = parseRemotePlanJson(json);
+            if (!norm || !norm.weeks || !norm.weeks.length) { showToast('Geçerli plan formatı değil'); return; }
+            const cObj = getActiveCourseObj();
+            state.customPlans[cObj.id] = norm;
+            remoteFetchState[cObj.id] = 'done';
+            savePersisted();
+            syncSlotToCurrentWeek();
+            renderAll();
+            showToast(`${f.baseName} → ${cObj.grade} ${cObj.title} dersine yüklendi!`);
+          } catch (e) {
+            showToast('İndirme sırasında hata oluştu');
+          }
+        });
+      });
+    }
+    document.getElementById('scanServerPlansBtn').addEventListener('click', async () => {
+      const stEl = document.getElementById('serverAuditStatus');
+      stEl.classList.remove('hidden');
+      stEl.textContent = 'GitHub sunucusu taranıyor...';
+      const tree = await fetchServerTreeCache(true);
+      if (!tree) {
+        stEl.textContent = 'Sunucu taranamadı (internet bağlantısı veya GitHub API erişimi yok).';
+        return;
+      }
+      const fileByRelNorm = new Map();
+      tree.files.forEach(f => fileByRelNorm.set(normTr(f.rel), f));
+      const usedPaths = new Set();
+      const matched = [];
+      const missingCourses = [];
+      Object.entries(SEED_DATA.catalog || {}).forEach(([grade, list]) => {
+        (list || []).forEach(c => {
+          const rels = buildCandidateRelPathsForCourse(grade, c.title);
+          let found = null;
+          for (const r of rels) {
+            const hit = fileByRelNorm.get(normTr(r));
+            if (hit) { found = hit; break; }
+          }
+          if (found) {
+            usedPaths.add(found.path);
+            matched.push({ course: { grade, ...c }, file: found });
+          } else {
+            missingCourses.push({ grade, ...c });
+          }
+        });
+      });
+      const unmatchedFiles = tree.files.filter(f => !usedPaths.has(f.path));
+      lastAuditData = { matched, unmatchedFiles, missingCourses };
+      stEl.textContent = `Toplam ${tree.files.length} JSON bulundu: ${matched.length} eşleşti, ${unmatchedFiles.length} eşleşmeyen dosya, ${missingCourses.length} eksik ders.`;
+      activeAuditTab = unmatchedFiles.length ? 'unmatched' : 'matched';
+      renderServerAuditResults();
+    });
+
     document.getElementById('saveServerBtn').addEventListener('click', () => {
       state.serverBaseUrl = document.getElementById('serverBaseUrlInput').value.trim();
       Object.keys(remoteFetchState).forEach(k => delete remoteFetchState[k]);
