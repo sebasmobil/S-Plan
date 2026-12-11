@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.34 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.37 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -218,7 +218,7 @@
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950 border-b border-slate-300/80 dark:border-slate-800" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-950 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.34</span>
+      <span>v2.37</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -687,7 +687,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.34
+        S-Plan • v2.37
       </div>
     </section>
   </main>
@@ -988,10 +988,16 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="flex items-center gap-2">
-        <label for="weekNoteClassSelect" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Kapsam / Şube:</label>
-        <select id="weekNoteClassSelect" class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-950 text-xs font-semibold outline-none focus:border-brand-500"></select>
-        <button id="weekNoteAddClassBtn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 text-[11px] font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">+ Şube</button>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Hangi şubelere not eklensin? (Birden fazla seçilebilir)</span>
+        </div>
+        <div id="weekNoteScopeChips" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
+        <div class="flex items-center gap-1.5">
+          <input id="weekNoteNewClassInput" type="text" placeholder="Şube ekle (ör. A, B, C)" class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-950 text-xs outline-none focus:border-brand-500" />
+          <button id="weekNoteAddClassBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold shrink-0">+ Ekle</button>
+        </div>
+        <div id="weekNoteScopeSummary" class="text-[11px] font-medium text-brand-600 dark:text-brand-100"></div>
       </div>
       <textarea id="weekNoteInput" rows="4" placeholder="Bu hafta için hatırlatma, ödev, etkinlik veya ders notu yazın..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-950 text-xs outline-none focus:border-brand-500 resize-y"></textarea>
       <div class="flex items-center justify-between gap-2 pt-1">
@@ -1352,7 +1358,7 @@
 
   <script>
     /*!
-     * S-Plan v2.34 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.37 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -2019,6 +2025,14 @@
                   })()}
                 </div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">${p.period}. Ders • ${p.startStr}–${p.endStr}</div>
+                ${(() => {
+                  const clsN = String(ent.className || '').trim();
+                  const curL = typeof state.currentSlotIdx === 'number' && state.currentSlots && state.currentSlots[state.currentSlotIdx] && state.currentSlots[state.currentSlotIdx].type === 'lesson'
+                    ? state.currentSlots[state.currentSlotIdx].lessonIdx : null;
+                  if (!clsN || curL === null || !ent.courseId) return '';
+                  const cNote = getClassWeekNote(ent.courseId, clsN, curL);
+                  return cNote ? `<div class="text-[11px] text-amber-700 dark:text-amber-300 font-medium truncate mt-0.5">📝 ${escapeHtml(cNote)}</div>` : '';
+                })()}
               </div>
             </div>
             ${(() => {
@@ -3309,6 +3323,32 @@
       Object.keys(state.classNotes[cid] || {}).forEach(k => set.add(k));
       return Array.from(set).filter(Boolean).sort((a, b) => a.localeCompare(b, 'tr'));
     }
+    function normalizeAndRegisterClassesForCourse(courseObj, rawInput) {
+      if (!courseObj || !rawInput) return [];
+      const grade = String(courseObj.grade || state.selectedGrade || '');
+      const gradeNum = (grade.match(/\d+/) || [''])[0];
+      const parts = String(rawInput).trim().split(/[,/;\s]+/)
+        .map(s => s.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
+        .filter(Boolean);
+      if (!parts.length) return [];
+      if (!state.classProgress[courseObj.id]) state.classProgress[courseObj.id] = {};
+      const addedClasses = [];
+      let presetAdded = false;
+      parts.forEach(part => {
+        const cls = /^\d/.test(part) ? part.toUpperCase() : (gradeNum ? `${gradeNum}-${part.toUpperCase()}` : part.toUpperCase());
+        if (!addedClasses.includes(cls)) addedClasses.push(cls);
+        if (!state.classProgress[courseObj.id][cls]) {
+          state.classProgress[courseObj.id][cls] = { doneWeeks: [], offsetWeeks: 0 };
+        }
+        const existsPreset = state.schedulePresets.some(p => p.className === cls && p.grade === grade && p.courseId === courseObj.id);
+        if (!existsPreset) {
+          state.schedulePresets.push({ className: cls, grade, courseId: courseObj.id, courseTitle: courseObj.title });
+          presetAdded = true;
+        }
+      });
+      if (presetAdded) renderScheduleEditor();
+      return addedClasses;
+    }
     function isClassWeekDone(courseId, className, lessonIdx) {
       const rec = state.classProgress[courseId] && state.classProgress[courseId][className];
       return Boolean(rec && Array.isArray(rec.doneWeeks) && rec.doneWeeks.includes(lessonIdx));
@@ -3618,30 +3658,79 @@
     }
 
     let activeNoteCtx = null;
-    function syncWeekNoteScopeInput() {
+    function renderWeekNoteScopeChips(prefillTextarea = false) {
       if (!activeNoteCtx) return;
-      const clsSel = document.getElementById('weekNoteClassSelect');
-      const scope = clsSel ? clsSel.value : '__general__';
-      const existing = scope === '__general__'
-        ? getWeekNote(activeNoteCtx.courseId, activeNoteCtx.lessonIdx)
-        : getClassWeekNote(activeNoteCtx.courseId, scope, activeNoteCtx.lessonIdx);
-      document.getElementById('weekNoteInput').value = existing;
-      document.getElementById('weekNoteDeleteBtn').classList.toggle('hidden', !existing);
+      const box = document.getElementById('weekNoteScopeChips');
+      const sumEl = document.getElementById('weekNoteScopeSummary');
+      if (!box) return;
+      const { courseId, lessonIdx, classes, selectedScopes } = activeNoteCtx;
+      const genHas = Boolean(getWeekNote(courseId, lessonIdx));
+      const genSel = selectedScopes.includes('__general__');
+      let html = `<button type="button" data-note-scope="__general__" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition ${
+        genSel ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-brand-500'
+      }">Genel (Tüm Şubeler)${genHas ? ' 📝' : ''}</button>`;
+      classes.forEach(cl => {
+        const isSel = selectedScopes.includes(cl);
+        const hasN = Boolean(getClassWeekNote(courseId, cl, lessonIdx));
+        html += `<button type="button" data-note-scope="${escapeHtml(cl)}" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition ${
+          isSel ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-500'
+        }">${escapeHtml(cl)}${hasN ? ' 📝' : ''}</button>`;
+      });
+      box.innerHTML = html;
+
+      if (sumEl) {
+        if (selectedScopes.includes('__general__')) sumEl.textContent = 'Seçili: Genel (Tüm şubeler için ortak not)';
+        else sumEl.textContent = `Seçili (${selectedScopes.length} şube): ${selectedScopes.join(', ')}`;
+      }
+
+      const anyExisting = selectedScopes.some(sc => sc === '__general__'
+        ? Boolean(getWeekNote(courseId, lessonIdx))
+        : Boolean(getClassWeekNote(courseId, sc, lessonIdx)));
+      document.getElementById('weekNoteDeleteBtn').classList.toggle('hidden', !anyExisting);
+
+      if (prefillTextarea) {
+        if (selectedScopes.length === 1) {
+          const sc = selectedScopes[0];
+          document.getElementById('weekNoteInput').value = sc === '__general__'
+            ? getWeekNote(courseId, lessonIdx)
+            : getClassWeekNote(courseId, sc, lessonIdx);
+        } else {
+          const firstWithNote = selectedScopes.find(sc => getClassWeekNote(courseId, sc, lessonIdx));
+          document.getElementById('weekNoteInput').value = firstWithNote ? getClassWeekNote(courseId, firstWithNote, lessonIdx) : '';
+        }
+      }
+
+      box.querySelectorAll('[data-note-scope]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sc = btn.dataset.noteScope;
+          if (sc === '__general__') {
+            activeNoteCtx.selectedScopes = ['__general__'];
+            renderWeekNoteScopeChips(true);
+            return;
+          }
+          let next = activeNoteCtx.selectedScopes.filter(x => x !== '__general__');
+          if (next.includes(sc)) {
+            next = next.filter(x => x !== sc);
+            if (!next.length) next = ['__general__'];
+          } else {
+            next.push(sc);
+          }
+          activeNoteCtx.selectedScopes = next;
+          renderWeekNoteScopeChips(next.length === 1);
+        });
+      });
     }
     function openWeekNoteModal(courseId, lessonIdx, label, dateRange, preferredClass = '__general__') {
-      activeNoteCtx = { courseId, lessonIdx };
-      document.getElementById('weekNoteModalTitle').textContent = `${label} — Öğretmen Notu`;
-      document.getElementById('weekNoteModalSub').textContent = dateRange || '';
       const cObj = getActiveCourseObj();
       const classes = getKnownClassesForCourse(cObj && cObj.id === courseId ? cObj : { id: courseId });
       if (preferredClass && preferredClass !== '__general__' && !classes.includes(preferredClass)) classes.push(preferredClass);
-      const clsSel = document.getElementById('weekNoteClassSelect');
-      if (clsSel) {
-        clsSel.innerHTML = `<option value="__general__">Genel (Tüm Şubeler)</option>` +
-          classes.map(cl => `<option value="${escapeHtml(cl)}">${escapeHtml(cl)} Şubesi</option>`).join('');
-        clsSel.value = preferredClass && (preferredClass === '__general__' || classes.includes(preferredClass)) ? preferredClass : '__general__';
-      }
-      syncWeekNoteScopeInput();
+      const initialScopes = preferredClass && preferredClass !== '__general__' ? [preferredClass] : ['__general__'];
+      activeNoteCtx = { courseId, lessonIdx, classes, selectedScopes: initialScopes };
+      document.getElementById('weekNoteModalTitle').textContent = `${label} — Öğretmen Notu`;
+      document.getElementById('weekNoteModalSub').textContent = dateRange || '';
+      const newInp = document.getElementById('weekNoteNewClassInput');
+      if (newInp) newInp.value = '';
+      renderWeekNoteScopeChips(true);
       const m = document.getElementById('weekNoteModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -3919,13 +4008,19 @@
                     </button>
                     ${off !== 0 ? `<span class="text-[10px] px-1 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200">${off > 0 ? '+' + off : off} hf</span>` : ''}
                     <button type="button" data-shift-class="${escapeHtml(cl)}" data-shift-delta="1" class="px-1 text-[10px] text-slate-400 hover:text-brand-600" title="Bu şubeyi 1 hafta kaydır">+1</button>
-                    <button type="button" data-class-note-open="${escapeHtml(cl)}" data-class-note-week="${slot.lessonIdx}" class="px-1 text-[10px] text-amber-600 hover:text-amber-700" title="${escapeHtml(cl)} şubesi için not ekle">📝</button>
+                    <button type="button" data-class-note-open="${escapeHtml(cl)}" data-class-note-week="${slot.lessonIdx}" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg bg-amber-100/80 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-[10px] font-bold hover:bg-amber-200 transition" title="${escapeHtml(cl)} şubesine özel not ekle">📝 Not</button>
                   </div>`;
                 }).join('');
                 return `<div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                   <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mr-0.5">Şube Takibi:</span>
                   ${pills}
                   <button type="button" data-add-track-class="${slot.lessonIdx}" class="px-2 py-1 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-[11px] font-semibold text-slate-500 hover:border-brand-500 hover:text-brand-600 transition">+ Şube Ekle</button>
+                  <button type="button" data-class-note-open="${escapeHtml(classes[0] || '__general__')}" data-class-note-week="${slot.lessonIdx}" class="px-2 py-1 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/30 text-[11px] font-semibold text-amber-800 dark:text-amber-200 hover:bg-amber-100 transition">+ Şube Notu</button>
+                </div>
+                <div data-inline-add-class-row="${slot.lessonIdx}" class="hidden flex items-center gap-1.5 pt-1">
+                  <input type="text" data-inline-class-input="${slot.lessonIdx}" placeholder="Şube yazın (ör. A, B, C)" class="flex-1 min-w-0 px-2.5 py-1 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs outline-none focus:border-brand-500" />
+                  <button type="button" data-inline-class-save="${slot.lessonIdx}" class="px-2.5 py-1 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shrink-0">Ekle</button>
+                  <button type="button" data-inline-class-cancel="${slot.lessonIdx}" class="px-2 py-1 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-semibold shrink-0">İptal</button>
                 </div>`;
               })()}
               ${(() => {
@@ -4021,13 +4116,32 @@
         });
         cardBox.querySelectorAll('[data-add-track-class]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const name = prompt('Takip etmek istediğiniz şube adını yazın (ör. 6-A):');
-            if (!name || !name.trim()) return;
-            const cl = name.trim();
-            if (!state.classProgress[courseObj.id]) state.classProgress[courseObj.id] = {};
-            if (!state.classProgress[courseObj.id][cl]) state.classProgress[courseObj.id][cl] = { doneWeeks: [], offsetWeeks: 0 };
+            const wIdx = btn.dataset.addTrackClass;
+            const row = cardBox.querySelector(`[data-inline-add-class-row="${wIdx}"]`);
+            const inp = cardBox.querySelector(`[data-inline-class-input="${wIdx}"]`);
+            if (row) {
+              row.classList.remove('hidden');
+              if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 30); }
+            }
+          });
+        });
+        cardBox.querySelectorAll('[data-inline-class-cancel]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const row = cardBox.querySelector(`[data-inline-add-class-row="${btn.dataset.inlineClassCancel}"]`);
+            if (row) row.classList.add('hidden');
+          });
+        });
+        cardBox.querySelectorAll('[data-inline-class-save]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const wIdx = btn.dataset.inlineClassSave;
+            const inp = cardBox.querySelector(`[data-inline-class-input="${wIdx}"]`);
+            const raw = (inp && inp.value ? inp.value : '').trim();
+            if (!raw) { showToast('Lütfen en az bir şube adı yazın'); return; }
+            const parts = normalizeAndRegisterClassesForCourse(courseObj, raw);
+            if (!parts.length) { showToast('Lütfen geçerli bir şube adı yazın'); return; }
             savePersisted();
             renderPlanView();
+            showToast(`${parts.join(', ')} eklendi (Programım kalıplarına da işlendi)`);
           });
         });
         cardBox.querySelectorAll('[data-del-ev-id]').forEach(btn => {
@@ -4363,7 +4477,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.34\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.37\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -4450,7 +4564,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.34',
+        version: 'v2.37',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
@@ -5871,45 +5985,54 @@
     });
     document.getElementById('weekNoteCloseBtn').addEventListener('click', closeWeekNoteModal);
     document.getElementById('weekNoteCancelBtn').addEventListener('click', closeWeekNoteModal);
-    document.getElementById('weekNoteClassSelect').addEventListener('change', syncWeekNoteScopeInput);
     document.getElementById('weekNoteAddClassBtn').addEventListener('click', () => {
-      const name = prompt('Şube adı yazın (ör. 6-A):');
-      if (!name || !name.trim()) return;
-      const cl = name.trim();
-      const sel = document.getElementById('weekNoteClassSelect');
-      if (!Array.from(sel.options).some(o => o.value === cl)) {
-        const opt = document.createElement('option');
-        opt.value = cl;
-        opt.textContent = `${cl} Şubesi`;
-        sel.appendChild(opt);
-      }
-      sel.value = cl;
-      syncWeekNoteScopeInput();
+      if (!activeNoteCtx) return;
+      const inp = document.getElementById('weekNoteNewClassInput');
+      const raw = (inp && inp.value ? inp.value : '').trim();
+      if (!raw) { showToast('Lütfen en az bir şube adı yazın'); return; }
+      const cObj = getActiveCourseObj();
+      const parts = normalizeAndRegisterClassesForCourse(cObj && cObj.id === activeNoteCtx.courseId ? cObj : { id: activeNoteCtx.courseId, grade: state.selectedGrade, title: '' }, raw);
+      if (!parts.length) { showToast('Lütfen geçerli bir şube adı yazın'); return; }
+      parts.forEach(cl => {
+        if (!activeNoteCtx.classes.includes(cl)) activeNoteCtx.classes.push(cl);
+      });
+      activeNoteCtx.classes.sort((a, b) => a.localeCompare(b, 'tr'));
+      let nextSel = activeNoteCtx.selectedScopes.filter(x => x !== '__general__');
+      parts.forEach(cl => { if (!nextSel.includes(cl)) nextSel.push(cl); });
+      activeNoteCtx.selectedScopes = nextSel;
+      inp.value = '';
+      savePersisted();
+      renderWeekNoteScopeChips(false);
+      showToast(`${parts.join(', ')} eklendi ve seçildi`);
     });
     document.getElementById('weekNoteSaveBtn').addEventListener('click', () => {
       if (!activeNoteCtx) return;
-      const scope = document.getElementById('weekNoteClassSelect').value;
       const val = document.getElementById('weekNoteInput').value;
-      if (scope === '__general__') setWeekNote(activeNoteCtx.courseId, activeNoteCtx.lessonIdx, val);
-      else setClassWeekNote(activeNoteCtx.courseId, scope, activeNoteCtx.lessonIdx, val);
+      const scopes = activeNoteCtx.selectedScopes || ['__general__'];
+      scopes.forEach(sc => {
+        if (sc === '__general__') setWeekNote(activeNoteCtx.courseId, activeNoteCtx.lessonIdx, val);
+        else setClassWeekNote(activeNoteCtx.courseId, sc, activeNoteCtx.lessonIdx, val);
+      });
       savePersisted();
       closeWeekNoteModal();
       renderPlanView();
       renderHomeScheduleCarousel();
       bindCoursePickButtons();
-      showToast(val.trim() ? 'Hafta notu kaydedildi' : 'Hafta notu temizlendi');
+      showToast(val.trim() ? 'Not kaydedildi' : 'Not temizlendi');
     });
     document.getElementById('weekNoteDeleteBtn').addEventListener('click', () => {
       if (!activeNoteCtx) return;
-      const scope = document.getElementById('weekNoteClassSelect').value;
-      if (scope === '__general__') setWeekNote(activeNoteCtx.courseId, activeNoteCtx.lessonIdx, '');
-      else setClassWeekNote(activeNoteCtx.courseId, scope, activeNoteCtx.lessonIdx, '');
+      const scopes = activeNoteCtx.selectedScopes || ['__general__'];
+      scopes.forEach(sc => {
+        if (sc === '__general__') setWeekNote(activeNoteCtx.courseId, activeNoteCtx.lessonIdx, '');
+        else setClassWeekNote(activeNoteCtx.courseId, sc, activeNoteCtx.lessonIdx, '');
+      });
       savePersisted();
       closeWeekNoteModal();
       renderPlanView();
       renderHomeScheduleCarousel();
       bindCoursePickButtons();
-      showToast('Hafta notu silindi');
+      showToast('Seçili notlar silindi');
     });
 
     // === Sınav / Önemli Gün Modal İşlemleri ===
