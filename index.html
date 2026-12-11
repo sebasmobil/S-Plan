@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.32 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.33 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -218,7 +218,7 @@
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950 border-b border-slate-300/80 dark:border-slate-800" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-950 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.32</span>
+      <span>v2.33</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -639,7 +639,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.32
+        S-Plan • v2.33
       </div>
     </section>
   </main>
@@ -1097,18 +1097,27 @@
         <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/60 space-y-2.5">
           <div class="font-bold text-slate-800 dark:text-slate-100">Mevcut Dersi Düzenle veya Sil</div>
           <div class="text-[11px] text-slate-500 dark:text-slate-400">
-            İstediğiniz sınıf ve dersi seçip adını güncelleyebilir veya silebilirsiniz. Değişiklikler JSON/ZIP dışa aktarmalarına da yansır.
+            İstediğiniz sınıf ve dersi seçip adını ve haftalık ders saatini güncelleyebilir veya silebilirsiniz. Değişiklikler JSON/ZIP dışa aktarmalarına da yansır.
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-[115px_1fr] gap-2">
             <select id="manageGradeSelect" aria-label="Düzenlenecek sınıf" class="px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-semibold"></select>
             <select id="manageCourseSelect" aria-label="Düzenlenecek ders" class="px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-semibold"></select>
           </div>
-          <div>
-            <label class="block font-semibold mb-1">Yeni Ders Adı</label>
-            <input id="renameCourseInput" type="text" placeholder="Ders adı" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900" />
+          <div class="grid grid-cols-1 sm:grid-cols-[1fr_115px] gap-2">
+            <div>
+              <label for="renameCourseInput" class="block font-semibold mb-1">Yeni Ders Adı</label>
+              <input id="renameCourseInput" type="text" placeholder="Ders adı" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900" />
+            </div>
+            <div>
+              <label for="manageCourseHoursInput" class="block font-semibold mb-1">Haftalık Saat</label>
+              <div class="relative">
+                <input id="manageCourseHoursInput" type="number" min="1" max="20" step="1" placeholder="Saat" class="w-full pl-3 pr-8 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-center font-semibold" />
+                <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">sa</span>
+              </div>
+            </div>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="saveRenameCourseBtn" type="button" class="flex-1 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold">Adı Güncelle</button>
+            <button id="saveRenameCourseBtn" type="button" class="flex-1 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold">Bilgileri Güncelle</button>
             <button id="deleteActiveCourseBtn" type="button" class="px-3 py-2 rounded-xl border border-rose-300 dark:border-rose-700 text-rose-600 dark:text-rose-300 font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/40">Dersi Sil</button>
           </div>
         </div>
@@ -1116,13 +1125,19 @@
         <!-- Yeni Ders Ekle -->
         <div class="p-3.5 rounded-xl border border-brand-100 dark:border-brand-800 bg-brand-50/50 dark:bg-brand-900/20 space-y-2.5">
           <div class="font-bold text-brand-700 dark:text-brand-100">Yeni Ders Ekle (Dosya Yüklemeden)</div>
-          <div class="grid grid-cols-1 sm:grid-cols-[110px_115px_1fr] gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-[105px_115px_1fr_84px] gap-2">
             <select id="newCourseGradeSelect" class="px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-semibold"></select>
             <select id="newCourseTypeSelect" class="px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-semibold">
               <option value="zorunlu">Zorunlu Ders</option>
               <option value="secmeli">Seçmeli Ders</option>
             </select>
-            <input id="newCourseTitleInput" type="text" placeholder="Örn: Seçmeli Zeka Oyunları" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900" />
+            <div class="col-span-2 grid grid-cols-[1fr_84px] sm:contents gap-2">
+              <input id="newCourseTitleInput" type="text" placeholder="Örn: Seçmeli Zeka Oyunları" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900" />
+              <div class="relative">
+                <input id="newCourseHoursInput" type="number" min="1" max="20" step="1" value="2" aria-label="Haftalık ders saati" title="Haftalık ders saati" placeholder="2" class="w-full pl-2.5 pr-7 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-center font-semibold" />
+                <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">sa</span>
+              </div>
+            </div>
           </div>
           <button id="createNewCourseBtn" type="button" class="w-full px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center justify-center gap-1.5">
             <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -1249,7 +1264,7 @@
 
   <script>
     /*!
-     * S-Plan v2.32 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.33 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -3802,7 +3817,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.32\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.33\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -3889,7 +3904,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.32',
+        version: 'v2.33',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
@@ -5361,6 +5376,7 @@
         : '<option value="">Bu sınıfta ders yok</option>';
       const activeObj = list.find(c => c.id === selC);
       document.getElementById('renameCourseInput').value = activeObj ? activeObj.title : '';
+      document.getElementById('manageCourseHoursInput').value = (activeObj && activeObj.hours) ? String(activeObj.hours) : '';
     }
     function openCourseManageModal() {
       const cObj = getActiveCourseObj();
@@ -5368,6 +5384,7 @@
       const gradeSel = document.getElementById('newCourseGradeSelect');
       gradeSel.innerHTML = Object.keys(SEED_DATA.catalog).map(g => `<option value="${g}" ${g === state.selectedGrade ? 'selected' : ''}>${g}</option>`).join('');
       document.getElementById('newCourseTitleInput').value = '';
+      document.getElementById('newCourseHoursInput').value = '2';
       courseManageModal.classList.remove('hidden');
       courseManageModal.classList.add('flex');
       refreshIcons();
@@ -5379,6 +5396,7 @@
       const g = document.getElementById('manageGradeSelect').value;
       const item = (SEED_DATA.catalog[g] || []).find(c => c.id === e.target.value);
       document.getElementById('renameCourseInput').value = item ? item.title : '';
+      document.getElementById('manageCourseHoursInput').value = (item && item.hours) ? String(item.hours) : '';
     });
     document.getElementById('openCourseManageBtn').addEventListener('click', openCourseManageModal);
     document.getElementById('closeCourseManageModal').addEventListener('click', () => {
@@ -5387,15 +5405,31 @@
     });
     document.getElementById('saveRenameCourseBtn').addEventListener('click', () => {
       const newTitle = (document.getElementById('renameCourseInput').value || '').trim();
+      const rawHours = (document.getElementById('manageCourseHoursInput').value || '').trim();
       const g = document.getElementById('manageGradeSelect').value;
       const cid = document.getElementById('manageCourseSelect').value;
       if (!cid) { showToast('Düzenlenecek ders bulunamadı'); return; }
       if (!newTitle) { showToast('Lütfen geçerli bir ders adı girin'); return; }
+      let parsedHours = null;
+      if (rawHours !== '') {
+        const hrs = parseInt(rawHours, 10);
+        if (!Number.isFinite(hrs) || hrs < 1 || hrs > 20) {
+          showToast('Haftalık ders saati 1 ile 20 arasında olmalıdır');
+          return;
+        }
+        parsedHours = String(hrs);
+      }
       const catItem = (SEED_DATA.catalog[g] || []).find(c => c.id === cid);
       if (!catItem) return;
       const oldTitle = catItem.title;
       catItem.title = newTitle;
       catItem.file = `${g}/${g} ${newTitle}.json`;
+      if (parsedHours !== null) catItem.hours = parsedHours;
+      else delete catItem.hours;
+      if (state.customPlans && state.customPlans[cid]) {
+        if (parsedHours !== null) state.customPlans[cid].hours = parsedHours;
+        else delete state.customPlans[cid].hours;
+      }
       if (!state.customCatalog[g]) state.customCatalog[g] = [];
       const cIdx = state.customCatalog[g].findIndex(c => c.id === cid);
       if (cIdx >= 0) state.customCatalog[g][cIdx] = { ...catItem };
@@ -5412,7 +5446,7 @@
       savePersisted();
       populateManageSelectors(g, cid);
       renderAll();
-      showToast('Ders adı güncellendi ve kaydedildi');
+      showToast('Ders bilgileri güncellendi ve kaydedildi');
     });
     document.getElementById('deleteActiveCourseBtn').addEventListener('click', () => {
       const g = document.getElementById('manageGradeSelect').value;
@@ -5444,11 +5478,15 @@
       const g = document.getElementById('newCourseGradeSelect').value || state.selectedGrade;
       const ctype = (document.getElementById('newCourseTypeSelect') && document.getElementById('newCourseTypeSelect').value) || 'secmeli';
       const title = (document.getElementById('newCourseTitleInput').value || '').trim();
+      const rawHours = (document.getElementById('newCourseHoursInput').value || '').trim();
+      const hrs = parseInt(rawHours, 10);
       if (!title) { showToast('Lütfen yeni ders adını yazın'); return; }
+      if (!Number.isFinite(hrs) || hrs < 1 || hrs > 20) { showToast('Haftalık ders saati 1 ile 20 arasında olmalıdır'); return; }
+      const hrsStr = String(hrs);
       let cid = normalizeCourseId(`${g} ${title}`);
       if (!SEED_DATA.catalog[g]) SEED_DATA.catalog[g] = [];
       if (SEED_DATA.catalog[g].some(c => c.id === cid)) cid = `${cid}_${Date.now().toString().slice(-4)}`;
-      const newEntry = { id: cid, title, file: `${g}/${g} ${title}.json`, sampleKey: null, type: ctype, group: ctype === 'secmeli' ? 'Seçmeli Dersler' : 'Zorunlu Dersler' };
+      const newEntry = { id: cid, title, file: `${g}/${g} ${title}.json`, sampleKey: null, type: ctype, group: ctype === 'secmeli' ? 'Seçmeli Dersler' : 'Zorunlu Dersler', hours: hrsStr };
       SEED_DATA.catalog[g].push(newEntry);
       if (!state.customCatalog[g]) state.customCatalog[g] = [];
       state.customCatalog[g].push(newEntry);
@@ -5456,13 +5494,13 @@
       const headers = ['HAFTA', 'DERS SAATİ', 'ÜNİTE / TEMA', 'KONU', 'ÖĞRENME ÇIKTILARI', 'ÖLÇME VE DEĞERLENDİRME'];
       const weeks = Array.from({ length: 37 }, (_, i) => ({
         'HAFTA': `${i + 1}. Hafta`,
-        'DERS SAATİ': '2',
+        'DERS SAATİ': hrsStr,
         'ÜNİTE / TEMA': '',
         'KONU': '',
         'ÖĞRENME ÇIKTILARI': '',
         'ÖLÇME VE DEĞERLENDİRME': ''
       }));
-      state.customPlans[cid] = { headers, weeks };
+      state.customPlans[cid] = { headers, hours: hrsStr, weeks };
       sortCatalogGrade(g);
       state.selectedGrade = g;
       state.selectedCourseId = cid;
