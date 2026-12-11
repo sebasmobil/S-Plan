@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.43 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.44 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -218,7 +218,7 @@
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950 border-b border-slate-300/80 dark:border-slate-800" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-950 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.43</span>
+      <span>v2.44</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -697,7 +697,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.43
+        S-Plan • v2.44
       </div>
     </section>
   </main>
@@ -1455,7 +1455,7 @@
 
   <script>
     /*!
-     * S-Plan v2.43 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.44 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -2907,8 +2907,9 @@
       if (Array.isArray(parsed) && parsed.length) {
         return { headers: Object.keys(parsed[0]), weeks: parsed };
       }
-      if (Array.isArray(parsed.weeks) && parsed.weeks.length) {
-        return { headers: parsed.headers || Object.keys(parsed.weeks[0]), weeks: parsed.weeks };
+      const arr = parsed.weeks || parsed.rows || parsed.data || parsed.plan || parsed.items;
+      if (Array.isArray(arr) && arr.length) {
+        return { headers: parsed.headers || Object.keys(arr[0]), weeks: arr };
       }
       if (Array.isArray(parsed.haftalar) && parsed.haftalar.length) {
         const weeks = parsed.haftalar
@@ -2964,6 +2965,9 @@
     function buildCandidateRelPathsForCourse(grade, title) {
       const titlesToTry = [title];
       if (title === 'Bilişim Teknolojileri ve Yazılım') titlesToTry.push('Bilişim Teknolojileri');
+      if (title === 'Beden Eğitimi ve Oyun') titlesToTry.push('Beden Eğitimi');
+      if (title === 'Beden Eğitimi ve Spor') titlesToTry.push('Beden Eğitimi');
+      if (title === 'T.C. İnkılap Tarihi ve Atatürkçülük') titlesToTry.push('İnkılap Tarihi ve Atatürkçülük', 'İnkılap Tarihi');
       const rels = [];
       titlesToTry.forEach(tt => {
         if (grade) rels.push(`${grade}/${grade} ${tt}.json`);
@@ -2971,6 +2975,37 @@
         if (grade) rels.push(`${grade}/${tt}.json`);
       });
       return rels;
+    }
+    function findFuzzyServerFile(files, grade, title) {
+      if (!files || !files.length) return null;
+      const gNum = (String(grade || '').match(/\d+/) || [''])[0];
+      const nTitle = normTr(title);
+      const stopWords = new Set(['ve', 'ile', 'dersi', 'secmeli', 'seçmeli', 'sinif', 'sınıf']);
+      const titleTokens = nTitle.split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 1 && !stopWords.has(w));
+
+      const gradeFiltered = files.filter(f => {
+        if (!gNum) return true;
+        const p = f.norm;
+        return p.includes(`${gNum}. sinif`) || p.includes(`${gNum}. sınıf`) || p.includes(`${gNum} sinif`) || p.includes(`${gNum} sınıf`) || p.includes(`/${gNum}/`) || p.startsWith(`${gNum}/`);
+      });
+      const pool = gradeFiltered.length ? gradeFiltered : files;
+
+      let best = null;
+      let bestScore = 0;
+      pool.forEach(f => {
+        const fnClean = normTr(f.baseName).replace(/^\d+\s*\.?\s*s[ıi]n[ıi]f\s*/i, '').trim();
+        if (!fnClean) return;
+        let score = 0;
+        if (fnClean === nTitle) score = 100;
+        else if (fnClean.includes(nTitle) || nTitle.includes(fnClean)) score = 80;
+        else if (titleTokens.length) {
+          const hits = titleTokens.filter(tk => fnClean.includes(tk)).length;
+          if (hits === titleTokens.length) score = 70;
+          else if (hits >= Math.max(1, Math.ceil(titleTokens.length * 0.6))) score = 40 + hits * 10;
+        }
+        if (score > bestScore) { bestScore = score; best = f; }
+      });
+      return bestScore >= 50 ? best : null;
     }
 
     async function fetchCoursePlanFromServer(courseObj, isManual = false) {
@@ -2988,11 +3023,16 @@
       const base = baseRaw.endsWith('/') ? baseRaw : baseRaw + '/';
       const g = courseObj.grade || '';
       const t = courseObj.title || '';
-      const candidates = buildCandidateRelPathsForCourse(g, t).map(rel =>
-        base + rel.split('/').map(seg => encodeURIComponent(seg)).join('/')
-      );
+      const rawRels = buildCandidateRelPathsForCourse(g, t);
+      const candidates = [];
+      rawRels.forEach(rel => {
+        ['NFC', 'NFD'].forEach(form => {
+          const u = base + rel.normalize(form).split('/').map(seg => encodeURIComponent(seg)).join('/');
+          if (!candidates.includes(u)) candidates.push(u);
+        });
+      });
 
-      // Eğer tam eşleşme 404 verirse GitHub ağacından bulanık eşleşme dene
+      let sawFormatError = false;
       async function tryFetchUrl(url) {
         const resp = await fetch(url, { cache: 'no-cache' });
         if (!resp.ok) return false;
@@ -3007,6 +3047,7 @@
           if (isManual) showToast(`${courseObj.grade} ${courseObj.title} sunucudan indirildi!`);
           return true;
         }
+        sawFormatError = true;
         return false;
       }
 
@@ -3019,14 +3060,7 @@
       try {
         const tree = await fetchServerTreeCache(false);
         if (tree && tree.files.length) {
-          const gNum = (g.match(/\d+/) || [''])[0];
-          const nTitle = normTr(t);
-          const fuzzy = tree.files.find(f => {
-            const fn = normTr(f.baseName);
-            const pathN = f.norm;
-            const hasGrade = gNum ? (pathN.includes(`${gNum}. sinif`) || pathN.includes(`${gNum} sinif`) || pathN.includes(`${gNum}-`) || pathN.includes(`/${gNum}/`)) : true;
-            return hasGrade && fn.includes(nTitle);
-          });
+          const fuzzy = findFuzzyServerFile(tree.files, g, t);
           if (fuzzy) {
             const fUrl = base + fuzzy.rel.split('/').map(seg => encodeURIComponent(seg)).join('/');
             if (await tryFetchUrl(fUrl)) return;
@@ -3036,7 +3070,7 @@
 
       remoteFetchState[cid] = 'failed';
       renderAll();
-      if (isManual) showToast('Sunucuda bu derse ait JSON dosyası bulunamadı');
+      if (isManual) showToast(sawFormatError ? 'Dosya sunucuda bulundu ancak JSON formatı okunamadı' : 'Sunucuda bu derse ait JSON dosyası bulunamadı');
     }
 
     function getPlanDataForCourse(courseObj) {
@@ -4859,7 +4893,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.43\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.44\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -4946,7 +4980,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.43',
+        version: 'v2.44',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
@@ -6408,6 +6442,7 @@
             const hit = fileByRelNorm.get(normTr(r));
             if (hit) { found = hit; break; }
           }
+          if (!found) found = findFuzzyServerFile(tree.files, grade, c.title);
           if (found) {
             usedPaths.add(found.path);
             matched.push({ course: { grade, ...c }, file: found });
