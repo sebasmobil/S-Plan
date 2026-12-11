@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  S-Plan v2.46 — Öğretmen Yıllık Plan Sistemi
+  S-Plan v2.51 — Öğretmen Yıllık Plan Sistemi
   Copyright (C) 2026 sebasmobil (https://sebasmobil.github.io/S-Plan/)
   SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -218,7 +218,7 @@
   <!-- Sade Üst Başlık -->
   <header class="sticky top-0 z-30 bg-slate-100 dark:bg-slate-950 border-b border-slate-300/80 dark:border-slate-800" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-950 pt-1.5 pb-1 px-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">
-      <span>v2.46</span>
+      <span>v2.51</span>
       <span class="mx-1.5 opacity-60">|</span>
       <a href="https://sebasmobil.github.io/S-Plan/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit" class="no-underline text-inherit hover:text-inherit focus:outline-none">©sebasmobil 2026</a>
       <span class="mx-1.5 opacity-60">|</span>
@@ -697,7 +697,7 @@
       </div>
 
       <div class="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-1">
-        S-Plan • v2.46
+        S-Plan • v2.51
       </div>
     </section>
   </main>
@@ -1455,7 +1455,7 @@
 
   <script>
     /*!
-     * S-Plan v2.46 | Copyright (C) 2026 sebasmobil
+     * S-Plan v2.51 | Copyright (C) 2026 sebasmobil
      * License: GNU Affero General Public License v3.0 (AGPL-3.0-or-later)
      * https://www.gnu.org/licenses/agpl-3.0.html
      */
@@ -2937,15 +2937,25 @@
       const subpath = (m[3] || '').replace(/^\/+|\/+$/g, '');
       return { owner, repo, subpath };
     }
+    let lastTreeError = '';
     async function fetchServerTreeCache(force = false) {
       if (serverTreeCache && !force) return serverTreeCache;
+      if (force) serverTreeCache = null;
+      lastTreeError = '';
       const info = parseGithubPagesInfo(state.serverBaseUrl);
-      if (!info) return null;
+      if (!info) { lastTreeError = 'Geçerli bir GitHub Pages URL adresi bulunamadı.'; return null; }
       const branches = ['main', 'master'];
       for (const br of branches) {
         try {
-          const res = await fetch(`https://api.github.com/repos/${info.owner}/${info.repo}/git/trees/${br}?recursive=1`, { cache: 'no-cache' });
-          if (!res.ok) continue;
+          const res = await fetch(`https://api.github.com/repos/${info.owner}/${info.repo}/git/trees/${br}?recursive=1`, { cache: 'no-store' });
+          if (!res.ok) {
+            if (res.status === 403 || res.status === 429) {
+              lastTreeError = 'GitHub API saatlik tarama sınırına (60 istek) ulaşıldı. Bir süre sonra tekrar deneyin.';
+            } else {
+              lastTreeError = `GitHub sunucusu yanıt vermedi (HTTP ${res.status}).`;
+            }
+            continue;
+          }
           const data = await res.json();
           if (!data || !Array.isArray(data.tree)) continue;
           const prefix = info.subpath ? info.subpath + '/' : '';
@@ -2957,8 +2967,11 @@
               return { path: item.path, rel, baseName, norm: normTr(rel) };
             });
           serverTreeCache = { info, branch: br, files };
+          lastTreeError = '';
           return serverTreeCache;
-        } catch (e) {}
+        } catch (e) {
+          lastTreeError = 'İnternet bağlantısı kurulamadı.';
+        }
       }
       return null;
     }
@@ -2994,8 +3007,9 @@
         if (!fnClean) return;
         const fnTokens = fnClean.split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 1 && !stopWords.has(w));
         let score = 0;
+        const hasDiffPrefix = (nTitle.includes('temel ') !== fnClean.includes('temel ')) || (nTitle.includes('secmeli') !== fnClean.includes('secmeli')) || (nTitle.includes('seçmeli') !== fnClean.includes('seçmeli'));
         if (fnClean === nTitle) score = 100;
-        else if (fnClean.includes(nTitle) || (nTitle.includes(fnClean) && fnTokens.length >= Math.max(1, titleTokens.length - 1))) score = 85;
+        else if (!hasDiffPrefix && (fnClean.includes(nTitle) || (nTitle.includes(fnClean) && fnTokens.length >= Math.max(1, titleTokens.length - 1)))) score = 85;
         else if (titleTokens.length && fnTokens.length) {
           const allTitleInFile = titleTokens.every(tk => fnTokens.includes(tk));
           const allFileInTitle = fnTokens.every(tk => titleTokens.includes(tk));
@@ -3799,28 +3813,39 @@
             }
           }
 
-          const descParts = [`${p.period}. Ders (${p.startStr}–${p.endStr})`, nextLine];
+          const descParts = [nextLine, ''];
+          const periodLine = `${p.period}. Ders (${p.startStr}–${p.endStr})`;
           if (matchedSlot && matchedSlot.type === 'lesson') {
             const offset = clsLabel ? getClassOffsetWeeks(cObj.id, clsLabel) : 0;
             const targetLessonIdx = Math.max(0, Math.min((pData.weeks.length || 1) - 1, matchedSlot.lessonIdx - offset));
             const targetSlot = slots.find(s => s.type === 'lesson' && s.lessonIdx === targetLessonIdx) || matchedSlot;
             descParts.push(`Hafta: ${targetSlot.label} (${targetSlot.dateRange})${offset !== 0 ? ` [${clsLabel} ${offset > 0 ? '+' + offset : offset} hf kaydırılmış]` : ''}`);
+            descParts.push(periodLine);
+            const extraDescParts = [];
 
             if (includeSummary && pData.hasPlan && targetSlot.data) {
               const avail = pData.headers.filter(h => h.toUpperCase() !== 'HAFTA' && h.toUpperCase() !== 'DERS SAATİ');
               const chosen = getSummaryFieldsForCourse(cObj.id, avail).slice(0, 3);
               chosen.forEach(f => {
-                if (targetSlot.data[f]) descParts.push(`${f}: ${targetSlot.data[f]}`);
+                if (targetSlot.data[f]) extraDescParts.push(`${f}: ${targetSlot.data[f]}`);
               });
             }
             if (includeSummary) {
               const evs = getSpecialEventsForWeek(targetLessonIdx);
-              if (evs.length) descParts.push(`Önemli Gün: ${evs.map(e => e.title).join(', ')}`);
+              if (evs.length) extraDescParts.push(`Önemli Gün: ${evs.map(e => e.title).join(', ')}`);
               const cNote = clsLabel ? getClassWeekNote(cObj.id, clsLabel, targetLessonIdx) : '';
-              if (cNote) descParts.push(`${clsLabel} Notu: ${cNote}`);
+              if (cNote) extraDescParts.push(`${clsLabel} Notu: ${cNote}`);
               const wNote = getWeekNote(cObj.id, targetLessonIdx);
-              if (wNote) descParts.push(`Genel Not: ${wNote}`);
+              if (wNote) extraDescParts.push(`Genel Not: ${wNote}`);
             }
+            if (extraDescParts.length) {
+              descParts.push('');
+              extraDescParts.forEach(line => descParts.push(line));
+            }
+          }
+
+          if (!(matchedSlot && matchedSlot.type === 'lesson')) {
+            descParts.push(periodLine);
           }
 
           const dtStart = formatIcsLocalDateTime(d, p.startStr);
@@ -4893,7 +4918,7 @@
       }
       const courseLabel = courseObj ? `${courseObj.grade} ${courseObj.title}` : 'Plan';
       const subject = encodeURIComponent(`${courseLabel} - Plan Sorun Bildirimi`);
-      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.46\n\nBildirilen Sorun:\n${issueText}`);
+      const body = encodeURIComponent(`Sınıf / Ders: ${courseLabel}\nUygulama: S-Plan v2.51\n\nBildirilen Sorun:\n${issueText}`);
       const mailtoUrl = `mailto:sebasmobil@proton.me?subject=${subject}&body=${body}`;
       closeReportIssueModal();
       window.location.href = mailtoUrl;
@@ -4980,7 +5005,7 @@
       }
       const payload = {
         app: 'S-Plan',
-        version: 'v2.46',
+        version: 'v2.51',
         backupFormat: 'splan_backup_v1',
         exportedAt: new Date().toISOString(),
         includedSections: selected,
@@ -6550,44 +6575,72 @@
         });
       });
     }
-    document.getElementById('scanServerPlansBtn').addEventListener('click', async () => {
+    async function runServerAuditScan() {
+      const scanBtn = document.getElementById('scanServerPlansBtn');
       const stEl = document.getElementById('serverAuditStatus');
+      if (scanBtn) {
+        scanBtn.disabled = true;
+        scanBtn.classList.add('opacity-60');
+      }
       stEl.classList.remove('hidden');
       stEl.textContent = 'GitHub sunucusu taranıyor...';
       const tree = await fetchServerTreeCache(true);
+      if (scanBtn) {
+        scanBtn.disabled = false;
+        scanBtn.classList.remove('opacity-60');
+        const sp = scanBtn.querySelector('span');
+        if (sp) sp.textContent = 'Sunucuyu Yeniden Tara';
+      }
       if (!tree) {
-        stEl.textContent = 'Sunucu taranamadı (internet bağlantısı veya GitHub API erişimi yok).';
+        stEl.textContent = lastTreeError || 'Sunucu taranamadı (internet bağlantısı veya GitHub API erişimi yok).';
         return;
       }
       const fileByRelNorm = new Map();
       tree.files.forEach(f => fileByRelNorm.set(normTr(f.rel), f));
       const usedPaths = new Set();
       const matched = [];
-      const missingCourses = [];
+      const pendingCourses = [];
+
+      // 1. Tur: Önce birebir (tam dosya adı) eşleşmeleri bağla
       Object.entries(SEED_DATA.catalog || {}).forEach(([grade, list]) => {
         (list || []).forEach(c => {
           const rels = buildCandidateRelPathsForCourse(grade, c.title);
           let found = null;
           for (const r of rels) {
             const hit = fileByRelNorm.get(normTr(r));
-            if (hit) { found = hit; break; }
+            if (hit && !usedPaths.has(hit.path)) { found = hit; break; }
           }
-          if (!found) found = findFuzzyServerFile(tree.files, grade, c.title);
           if (found) {
             usedPaths.add(found.path);
             matched.push({ course: { grade, ...c }, file: found });
           } else {
-            missingCourses.push({ grade, ...c });
+            pendingCourses.push({ grade, ...c });
           }
         });
+      });
+
+      // 2. Tur: Kalan eşleşmemiş dosyalar için bulanık eşleşme (aynı dosya 2 derse bağlanmaz)
+      const missingCourses = [];
+      pendingCourses.forEach(c => {
+        const remainingFiles = tree.files.filter(f => !usedPaths.has(f.path));
+        const found = findFuzzyServerFile(remainingFiles, c.grade, c.title);
+        if (found) {
+          usedPaths.add(found.path);
+          matched.push({ course: c, file: found });
+        } else {
+          missingCourses.push(c);
+        }
       });
       const unmatchedFiles = tree.files.filter(f => !usedPaths.has(f.path));
       lastAuditData = { matched, unmatchedFiles, missingCourses };
       selectedServerCourseIds.clear();
-      stEl.textContent = `Toplam ${tree.files.length} JSON bulundu: ${matched.length} indirilebilir, ${unmatchedFiles.length} eşleşmeyen, ${missingCourses.length} eksik.`;
+      const tStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      stEl.textContent = `Son tarama (${tStr}) • ${tree.files.length} JSON: ${matched.length} indirilebilir, ${unmatchedFiles.length} eşleşmeyen, ${missingCourses.length} eksik.`;
       activeAuditTab = 'matched';
       renderServerAuditResults();
-    });
+      showToast(`Tarama tamamlandı: ${matched.length} plan hazır`);
+    }
+    document.getElementById('scanServerPlansBtn').addEventListener('click', runServerAuditScan);
 
     document.getElementById('saveServerBtn').addEventListener('click', () => {
       state.serverBaseUrl = document.getElementById('serverBaseUrlInput').value.trim();
